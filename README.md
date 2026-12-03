@@ -18,6 +18,7 @@ AI was used during development only. FileNavigation does not call OpenAI service
 
 ## Highlights
 
+- Drag a local folder into the window to search it immediately using the current search rules
 - Fully asynchronous, cancellable local file search with live progress
 - Local SHA-256/SHA-512 integrity verification for single files, whole folders, and current filtered results
 - Duplicate file cleanup for folders, the current search folder, or filtered results, with SHA-256 confirmation, one protected copy per group, and system-trash recovery

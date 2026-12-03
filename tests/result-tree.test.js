@@ -96,3 +96,29 @@ test("integrity paths include only files retained by the current filters", () =>
 
   assert.deepEqual(collectFilePaths(filtered), ["D:\\xx\\123\\abc\\large.bin"]);
 });
+
+test("natural sorting preserves folder priority, numeric names, and size ties", () => {
+  const entries = ["file10.txt", "file2.txt", "file1.txt"].map((name) => ({
+    name, path: `D:/root/${name}`, relative_path: name,
+    kind: "file", is_dir: false, size: 10, modified: null
+  }));
+  const tree = buildResultTree(entries, "D:/root");
+  for (const sort of ["name-asc", "size-desc", "modified-desc"]) {
+    assert.deepEqual(sortResultTree(tree, sort, "en").map((node) => node.name),
+      ["file1.txt", "file2.txt", "file10.txt"]);
+  }
+  assert.deepEqual(sortResultTree(tree, "name-desc", "en").map((node) => node.name),
+    ["file10.txt", "file2.txt", "file1.txt"]);
+});
+
+test("wide directories do not exceed the JavaScript argument limit", () => {
+  const entries = Array.from({ length: 130_000 }, (_, index) => ({
+    name: `${index}.txt`, path: `D:/root/wide/${index}.txt`,
+    relative_path: `wide/${index}.txt`, kind: "file", is_dir: false,
+    size: 1, modified: null
+  }));
+  const tree = buildResultTree(entries, "D:/root");
+  assert.equal(tree[0].size, entries.length);
+  assert.equal(tree[0].children.length, entries.length);
+  assert.equal(flattenResultTree(tree, new Set()).length, entries.length + 1);
+});

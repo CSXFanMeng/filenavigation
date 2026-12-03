@@ -7,6 +7,7 @@ FileNavigation is een Rust + Tauri-desktopapp om bestanden en mappen in een geko
 ## Functies
 
 - Lokaal zoeken naar bestanden en mappen
+- Sleep een lokale map naar het venster om direct met de huidige zoekregels te zoeken
 - Lokale SHA-256/SHA-512-integriteitscontrole voor bestanden, hele mappen en gefilterde resultaten met vergelijkbare totale vingerafdruk
 - Duplicaten opruimen in mappen, de huidige zoekmap of gefilterde resultaten, met SHA-256-bevestiging, één beschermde kopie per groep en herstel via de prullenbak
 - Letterlijke of reguliere-expressiezoekopdracht voor bestandsnamen met hoofdlettercontrole

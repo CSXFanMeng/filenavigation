@@ -101,6 +101,20 @@ struct SearchSessions {
     cancel_tokens: Mutex<HashMap<String, Arc<AtomicBool>>>,
 }
 
+impl SearchSessions {
+    fn start(&self, search_id: String, token: Arc<AtomicBool>) -> Result<(), String> {
+        let mut sessions = self
+            .cancel_tokens
+            .lock()
+            .map_err(|_| "searchTaskFailed".to_string())?;
+        for previous in sessions.values() {
+            previous.store(true, Ordering::Relaxed);
+        }
+        sessions.insert(search_id, token);
+        Ok(())
+    }
+}
+
 #[derive(Default)]
 struct IntegritySessions {
     cancel_tokens: Mutex<HashMap<String, Arc<AtomicBool>>>,
@@ -372,10 +386,37 @@ impl NameMatcher {
             Self::Plain {
                 needle,
                 case_sensitive,
-            } => normalize(file_name, *case_sensitive).contains(needle),
+            } => {
+                if needle.is_empty() {
+                    true
+                } else if *case_sensitive {
+                    file_name.contains(needle)
+                } else if needle.is_ascii() && file_name.is_ascii() {
+                    file_name
+                        .as_bytes()
+                        .windows(needle.len())
+                        .any(|part| part.eq_ignore_ascii_case(needle.as_bytes()))
+                } else {
+                    file_name.to_lowercase().contains(needle)
+                }
+            }
             Self::Regex(regex) => regex.is_match(file_name),
         }
     }
+}
+
+#[tauri::command]
+async fn resolve_dropped_directory(paths: Vec<String>) -> Result<String, String> {
+    tokio::task::spawn_blocking(move || select_dropped_directory(paths))
+        .await
+        .map_err(|_| "searchTaskFailed".to_string())?
+}
+
+fn select_dropped_directory(paths: Vec<String>) -> Result<String, String> {
+    paths
+        .into_iter()
+        .find(|path| Path::new(path).is_dir())
+        .ok_or_else(|| "invalidDirectory".to_string())
 }
 
 #[tauri::command]
@@ -386,11 +427,7 @@ async fn search_files(
 ) -> Result<SearchResponse, String> {
     let search_id = request.search_id.clone();
     let cancel_token = Arc::new(AtomicBool::new(false));
-    state
-        .cancel_tokens
-        .lock()
-        .map_err(|_| "searchTaskFailed".to_string())?
-        .insert(search_id.clone(), cancel_token.clone());
+    state.start(search_id.clone(), cancel_token.clone())?;
 
     let result = tokio::task::spawn_blocking(move || perform_search(app, request, cancel_token))
         .await
@@ -1650,7 +1687,7 @@ where
             let path = entry.path();
             let file_name = entry.file_name().to_string_lossy().to_string();
 
-            if !request.include_hidden && is_hidden(&path, &file_name) {
+            if !request.include_hidden && file_name.starts_with('.') {
                 continue;
             }
 
@@ -1661,6 +1698,10 @@ where
                     continue;
                 }
             };
+
+            if !request.include_hidden && is_hidden(&metadata, &file_name) {
+                continue;
+            }
 
             let is_dir = metadata.is_dir();
             if is_dir {
@@ -1772,12 +1813,12 @@ fn format_system_time(time: SystemTime) -> String {
 }
 
 #[cfg(target_family = "unix")]
-fn is_hidden(_path: &Path, file_name: &str) -> bool {
+fn is_hidden(_metadata: &fs::Metadata, file_name: &str) -> bool {
     file_name.starts_with('.')
 }
 
 #[cfg(target_os = "windows")]
-fn is_hidden(path: &Path, file_name: &str) -> bool {
+fn is_hidden(metadata: &fs::Metadata, file_name: &str) -> bool {
     use std::os::windows::fs::MetadataExt;
 
     const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
@@ -1785,9 +1826,7 @@ fn is_hidden(path: &Path, file_name: &str) -> bool {
         return true;
     }
 
-    fs::metadata(path)
-        .map(|metadata| metadata.file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0)
-        .unwrap_or(false)
+    metadata.file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0
 }
 
 #[cfg(target_os = "windows")]
@@ -1828,6 +1867,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            resolve_dropped_directory,
             search_files,
             cancel_search,
             verify_file_integrity,
@@ -1847,15 +1887,18 @@ mod tests {
     use std::{
         collections::HashMap,
         fs,
-        sync::{Arc, atomic::AtomicBool},
+        sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+        },
     };
 
     use super::{
         IntegrityFileResult, IntegrityHasher, NameMatcher, SearchMatchCounts, SearchRequest,
-        UPDATER_MANIFEST_URLS, UpdateChecker, UpdaterManifest, UpdaterPlatform,
+        SearchSessions, UPDATER_MANIFEST_URLS, UpdateChecker, UpdaterManifest, UpdaterPlatform,
         aggregate_integrity_hash, build_update_response, fetch_updater_manifest_once,
         hash_duplicate_file, localized_release_notes, manifest_version, normalize_expected_hash,
-        relative_path, release_info_from_manifest, scan_directory,
+        relative_path, release_info_from_manifest, scan_directory, select_dropped_directory,
     };
 
     #[test]
@@ -1984,6 +2027,33 @@ English notes.
     }
 
     #[test]
+    fn fast_plain_matching_preserves_ascii_and_unicode_behavior() {
+        let ascii = NameMatcher::new("Report", false, false).expect("plain matcher");
+        assert!(ascii.is_match("MY_REPORT.TXT"));
+        assert!(!ascii.is_match("rep.txt"));
+        let unicode = NameMatcher::new("Ä", false, false).expect("unicode matcher");
+        assert!(unicode.is_match("über_ä.txt"));
+        let sensitive = NameMatcher::new("Report", true, false).expect("sensitive matcher");
+        assert!(!sensitive.is_match("REPORT.TXT"));
+        assert!(sensitive.is_match("MyReport.txt"));
+    }
+
+    #[test]
+    fn starting_a_search_cancels_previous_scans() {
+        let sessions = SearchSessions::default();
+        let previous = Arc::new(AtomicBool::new(false));
+        let current = Arc::new(AtomicBool::new(false));
+        sessions
+            .start("previous".into(), previous.clone())
+            .expect("first search");
+        sessions
+            .start("current".into(), current.clone())
+            .expect("second search");
+        assert!(previous.load(Ordering::Relaxed));
+        assert!(!current.load(Ordering::Relaxed));
+    }
+
+    #[test]
     fn search_matches_keep_files_and_directories_separate() {
         let mut matches = SearchMatchCounts::default();
 
@@ -2010,6 +2080,27 @@ English notes.
         fs::write(directory.join("root.txt"), b"root").expect("write root file");
         fs::write(nested.join("child.txt"), b"child").expect("write nested file");
 
+        assert_eq!(
+            select_dropped_directory(vec![
+                directory.join("root.txt").to_string_lossy().to_string(),
+                nested.to_string_lossy().to_string(),
+                directory.to_string_lossy().to_string(),
+            ])
+            .expect("first dropped directory"),
+            nested.to_string_lossy()
+        );
+        assert_eq!(
+            select_dropped_directory(Vec::new()).unwrap_err(),
+            "invalidDirectory"
+        );
+        assert_eq!(
+            select_dropped_directory(vec![
+                directory.join("root.txt").to_string_lossy().to_string()
+            ])
+            .unwrap_err(),
+            "invalidDirectory"
+        );
+
         let response = scan_directory(
             SearchRequest {
                 search_id: "count-test".to_string(),
@@ -2029,6 +2120,47 @@ English notes.
         assert_eq!(response.stats.directories_scanned, 2);
         assert_eq!(response.stats.directories_matched, 1);
         assert_eq!(response.results.len(), 3);
+
+        fs::write(directory.join(".hidden.txt"), b"hidden").expect("write hidden file");
+        fs::create_dir(directory.join(".hidden-folder")).expect("create hidden folder");
+        fs::write(directory.join(".hidden-folder/child.txt"), b"hidden child")
+            .expect("write hidden child");
+        let filtered = scan_directory(
+            SearchRequest {
+                search_id: "filtered-count-test".to_string(),
+                root: directory.to_string_lossy().to_string(),
+                query: r"^child\.txt$".to_string(),
+                case_sensitive: false,
+                use_regex: true,
+                include_hidden: false,
+            },
+            Arc::new(AtomicBool::new(false)),
+            |progress| {
+                assert!(progress.files_matched <= progress.files_scanned);
+                assert!(progress.directories_matched <= progress.directories_scanned);
+            },
+        )
+        .expect("filtered scan");
+        assert_eq!(filtered.stats.files_scanned, 2);
+        assert_eq!(filtered.stats.files_matched, 1);
+        assert_eq!(filtered.stats.directories_scanned, 2);
+        assert_eq!(filtered.results.len(), 1);
+
+        let cancelled = scan_directory(
+            SearchRequest {
+                search_id: "cancel-test".into(),
+                root: directory.to_string_lossy().to_string(),
+                query: String::new(),
+                case_sensitive: false,
+                use_regex: false,
+                include_hidden: true,
+            },
+            Arc::new(AtomicBool::new(true)),
+            |_| {},
+        )
+        .expect("cancelled scan");
+        assert!(cancelled.cancelled);
+        assert!(cancelled.results.is_empty());
 
         fs::remove_dir_all(directory).expect("remove test directory");
     }

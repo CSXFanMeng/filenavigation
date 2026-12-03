@@ -57,6 +57,7 @@ import {
   createIcons
 } from "lucide";
 import { languageOptions, resolveLanguage as resolveLocaleLanguage, translateForLanguage } from "./i18n/index.js";
+import { createDirectoryDropHandler } from "./directory-drop.js";
 import {
   autoSelectDuplicatePaths,
   buildDuplicateDeleteGroups,
@@ -267,6 +268,7 @@ updateDuplicateSource();
 renderDuplicates();
 if (appWindow) {
   initializeProgressListener();
+  initializeDirectoryDrop().catch(console.error);
 }
 
 elements.windowMinimize.addEventListener("click", () => appWindow?.minimize());
@@ -616,6 +618,31 @@ function applyTranslations() {
   });
 }
 
+async function initializeDirectoryDrop() {
+  const frame = document.querySelector(".app-frame");
+  const handleDrop = createDirectoryDropHandler({
+    resolveDirectory: (paths) => invoke("resolve_dropped_directory", { paths }),
+    onHover: (hovering) => frame.classList.toggle("is-directory-drag", hovering),
+    onDirectory: async (directory) => {
+      if (activeDialog) closeDialog(activeDialog, false);
+      setActiveTool("search");
+      elements.rootPath.value = directory;
+      await runSearch();
+    },
+    onError: (error) => {
+      setActiveTool("search");
+      elements.progressDetail.textContent = mapError(error);
+    }
+  });
+  const unlisten = await appWindow.onDragDropEvent((event) => {
+    void handleDrop(event.payload);
+  });
+  window.addEventListener("pagehide", unlisten, { once: true });
+  for (const eventName of ["dragover", "drop"]) {
+    document.addEventListener(eventName, (event) => event.preventDefault());
+  }
+}
+
 async function initializeProgressListener() {
   await listen("search-progress", (event) => {
     const progress = event.payload;
@@ -683,6 +710,11 @@ function scheduleSearch() {
     return;
   }
   window.clearTimeout(debounceTimer);
+  if (activeSearchId && isSearching) {
+    const previousId = activeSearchId;
+    activeSearchId = null;
+    void invoke("cancel_search", { searchId: previousId }).catch(console.error);
+  }
   debounceTimer = window.setTimeout(() => runSearch(), 280);
 }
 
@@ -693,10 +725,15 @@ function updateQueryMode() {
 }
 
 async function runSearch() {
+  window.clearTimeout(debounceTimer);
   const root = elements.rootPath.value.trim();
   const query = elements.query.value.trim();
 
   if (!root) {
+    activeSearchId = null;
+    isSearching = false;
+    elements.search.disabled = false;
+    elements.cancelSearch.disabled = true;
     lastResults = [];
     lastResultTree = [];
     lastVisibleResults = [];

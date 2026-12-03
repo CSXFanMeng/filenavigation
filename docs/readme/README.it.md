@@ -7,6 +7,7 @@ FileNavigation è un’app desktop Rust + Tauri per trovare file e cartelle in u
 ## Funzionalità
 
 - Ricerca locale di file e cartelle
+- Trascina una cartella locale nella finestra per cercare subito con le regole attuali
 - Verifica locale SHA-256/SHA-512 di singoli file, intere cartelle e risultati filtrati con impronta complessiva confrontabile
 - Pulizia dei duplicati in cartelle, nella cartella di ricerca corrente o nei risultati filtrati, con conferma SHA-256, una copia protetta per gruppo e recupero dal cestino
 - Corrispondenza letterale o tramite espressione regolare dei nomi con controllo maiuscole

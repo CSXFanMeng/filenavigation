@@ -35,7 +35,10 @@ function finalizeNode(node) {
   node.children.forEach(finalizeNode);
   if (node.is_dir) {
     node.size = node.children.reduce((total, child) => total + child.size, 0);
-    node.modified_sort = Math.max(modifiedTimestamp(node.modified), ...node.children.map((child) => child.modified_sort));
+    node.modified_sort = node.children.reduce(
+      (latest, child) => Math.max(latest, child.modified_sort),
+      modifiedTimestamp(node.modified)
+    );
   } else {
     node.modified_sort = modifiedTimestamp(node.modified);
   }
@@ -118,48 +121,46 @@ export function filterResultTree(nodes, query, type) {
   return nodes.map(filterNode).filter(Boolean);
 }
 
-function compareNodes(left, right, sort, language) {
+function compareNodes(left, right, sort, collator) {
   if (left.is_dir !== right.is_dir) {
     return left.is_dir ? -1 : 1;
   }
 
-  const nameOrder = left.name.localeCompare(right.name, language, {
-    numeric: true,
-    sensitivity: "base"
-  });
-
   if (sort === "name-desc") {
-    return -nameOrder;
+    return collator.compare(right.name, left.name);
   }
 
   if (sort === "modified-desc" || sort === "modified-asc") {
     const difference = left.modified_sort - right.modified_sort;
-    return (sort === "modified-desc" ? -difference : difference) || nameOrder;
+    return (sort === "modified-desc" ? -difference : difference) || collator.compare(left.name, right.name);
   }
 
   if (sort === "size-desc" || sort === "size-asc") {
     const difference = left.size - right.size;
-    return (sort === "size-desc" ? -difference : difference) || nameOrder;
+    return (sort === "size-desc" ? -difference : difference) || collator.compare(left.name, right.name);
   }
 
-  return nameOrder;
+  return collator.compare(left.name, right.name);
 }
 
 export function sortResultTree(nodes, sort, language) {
-  return [...nodes]
-    .sort((left, right) => compareNodes(left, right, sort, language))
-    .map((node) => ({ ...node, children: sortResultTree(node.children, sort, language) }));
+  const collator = new Intl.Collator(language, { numeric: true, sensitivity: "base" });
+  const sortNodes = (siblings) => [...siblings]
+    .sort((left, right) => compareNodes(left, right, sort, collator))
+    .map((node) => ({ ...node, children: sortNodes(node.children) }));
+  return sortNodes(nodes);
 }
 
 export function flattenResultTree(nodes, collapsedPaths, depth = 0) {
   const rows = [];
-  for (const node of nodes) {
-    const collapsed = node.is_dir && collapsedPaths.has(node.relative_path);
-    rows.push({ ...node, depth, collapsed });
-    if (node.is_dir && !collapsed) {
-      rows.push(...flattenResultTree(node.children, collapsedPaths, depth + 1));
+  const visit = (siblings, level) => {
+    for (const node of siblings) {
+      const collapsed = node.is_dir && collapsedPaths.has(node.relative_path);
+      rows.push({ ...node, depth: level, collapsed });
+      if (node.is_dir && !collapsed) visit(node.children, level + 1);
     }
-  }
+  };
+  visit(nodes, depth);
   return rows;
 }
 
@@ -176,13 +177,15 @@ export function collectExpandableFolderPaths(nodes) {
 }
 
 export function collectFilePaths(nodes, output = []) {
-  for (const node of nodes) {
-    if (!node.is_dir) {
-      output.push(node.path);
+  const paths = new Set(output);
+  const visit = (siblings) => {
+    for (const node of siblings) {
+      if (!node.is_dir) paths.add(node.path);
+      visit(node.children);
     }
-    collectFilePaths(node.children, output);
-  }
-  return [...new Set(output)];
+  };
+  visit(nodes);
+  return [...paths];
 }
 
 export function countResultTree(nodes) {

@@ -7,6 +7,7 @@ FileNavigation is a Rust + Tauri desktop application for finding files and folde
 ## Features
 
 - Local file and folder search under a chosen directory
+- Drag a local folder into the window to search it immediately using the current search rules
 - Local SHA-256/SHA-512 integrity verification for single files, whole folders, and current filtered results
 - Duplicate file cleanup for folders, the current search folder, or filtered results, with SHA-256 confirmation, one protected copy per group, and system-trash recovery
 - Literal or regular-expression file-name matching with case control

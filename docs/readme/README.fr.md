@@ -7,6 +7,7 @@ FileNavigation est une application de bureau Rust + Tauri permettant de recherch
 ## Fonctionnalités
 
 - Recherche locale de fichiers et dossiers
+- Glissez un dossier local dans la fenêtre pour lancer immédiatement la recherche avec les règles actuelles
 - Vérification locale SHA-256/SHA-512 d’un fichier, d’un dossier entier ou des résultats filtrés, avec empreinte globale comparable
 - Nettoyage des doublons dans un dossier, le dossier de recherche actuel ou les résultats filtrés, avec confirmation SHA-256, une copie protégée par groupe et récupération via la corbeille
 - Correspondance littérale ou par expression régulière des noms avec gestion de la casse

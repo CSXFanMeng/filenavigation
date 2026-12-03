@@ -7,6 +7,7 @@ FileNavigation ist eine mit Rust und Tauri entwickelte Desktop-Anwendung zum Suc
 ## Funktionen
 
 - Lokale Datei- und Ordnersuche
+- Einen lokalen Ordner ins Fenster ziehen, um ihn sofort mit den aktuellen Suchregeln zu durchsuchen
 - Lokale SHA-256/SHA-512-Integritätsprüfung für einzelne Dateien, ganze Ordner und gefilterte Ergebnisse mit vergleichbarem Gesamtfingerabdruck
 - Bereinigung doppelter Dateien in Ordnern, im aktuellen Suchordner oder in gefilterten Ergebnissen mit SHA-256-Bestätigung, einer geschützten Kopie je Gruppe und Wiederherstellung über den Papierkorb
 - Wörtliche oder reguläre Dateinamen-Suche mit Steuerung der Groß-/Kleinschreibung

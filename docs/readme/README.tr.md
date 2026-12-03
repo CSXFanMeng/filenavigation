@@ -7,6 +7,7 @@ FileNavigation, seçilen yerel dizindeki dosya ve klasörleri bulmak için Rust 
 ## Özellikler
 
 - Yerel dosya ve klasör arama
+- Yerel bir klasörü pencereye sürükleyerek geçerli arama kurallarıyla hemen arayın
 - Tek dosyalar, tüm klasörler ve filtrelenmiş sonuçlar için karşılaştırılabilir genel parmak izli yerel SHA-256/SHA-512 bütünlük doğrulaması
 - Klasörlerde, geçerli arama klasöründe veya filtrelenmiş sonuçlarda SHA-256 doğrulamalı, grup başına bir korumalı kopyalı ve çöp kutusundan kurtarılabilir yinelenen dosya temizliği
 - Büyük/küçük harf denetimli düz metin veya düzenli ifade dosya adı eşleştirmesi
