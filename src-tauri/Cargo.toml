@@ -26,10 +26,15 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-process = "2"
 tauri-plugin-updater = "2"
+# Enable OS proxy discovery in the reqwest version used internally by Tauri.
+reqwest-updater-transport = { package = "reqwest", version = "0.13", default-features = false, features = ["system-proxy"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "system-proxy"] }
 
 [target.'cfg(not(target_os = "windows"))'.dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "system-proxy"] }
+
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring"] }

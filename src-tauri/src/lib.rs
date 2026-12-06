@@ -17,10 +17,11 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256, Sha512};
 use tauri::{Emitter, Manager};
+mod updater;
 
 const UPDATER_MANIFEST_URLS: [&str; 3] = [
-    "https://cdn.statically.io/gh/CSXFanMeng/filenavigation/master/updates/latest.json",
     "https://raw.githubusercontent.com/CSXFanMeng/filenavigation/master/updates/latest.json",
+    "https://cdn.jsdelivr.net/gh/CSXFanMeng/filenavigation@master/updates/latest.json",
     "https://github.com/CSXFanMeng/filenavigation/releases/latest/download/latest.json",
 ];
 const RELEASE_TAG_URL: &str = "https://github.com/CSXFanMeng/filenavigation/releases/tag";
@@ -736,11 +737,11 @@ async fn fetch_updater_manifest_once(
     client: &reqwest::Client,
     url: &'static str,
 ) -> Result<UpdaterManifest, String> {
-    let response = client
-        .get(url)
-        .send()
-        .await
-        .map_err(|_| "updateNetworkFailed".to_string())?;
+    let response = client.get(url).send().await.map_err(|_error| {
+        #[cfg(test)]
+        eprintln!("Updater request {url}: {_error:?}");
+        "updateNetworkFailed".to_string()
+    })?;
 
     if response.status() == reqwest::StatusCode::NOT_FOUND {
         return Err("updateNotFound".to_string());
@@ -1863,10 +1864,12 @@ pub fn run() {
         .manage(IntegritySessions::default())
         .manage(DuplicateSessions::default())
         .manage(UpdateChecker::default())
+        .manage(updater::InstallState::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            updater::install_update,
             resolve_dropped_directory,
             search_files,
             cancel_search,

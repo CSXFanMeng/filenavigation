@@ -1,9 +1,8 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check as checkForAppUpdate } from "@tauri-apps/plugin-updater";
 import { siGithub } from "simple-icons";
 import {
   ArrowUpDown,
@@ -1400,15 +1399,11 @@ async function installAvailableUpdate() {
   setUpdateInstallStatus("preparingUpdate", 0);
 
   try {
-    const update = await checkForAppUpdate({ timeout: 30_000 });
-    if (!update) {
-      throw new Error("updaterUnavailable");
-    }
-
     let downloaded = 0;
     let total = 0;
 
-    await update.downloadAndInstall((event) => {
+    const onEvent = new Channel();
+    onEvent.onmessage = (event) => {
       if (event.event === "Started") {
         total = Number(event.data.contentLength || 0);
         downloaded = 0;
@@ -1420,13 +1415,13 @@ async function installAvailableUpdate() {
       } else if (event.event === "Finished") {
         setUpdateInstallStatus("installingUpdate", 100);
       }
-    });
+    };
+    await invoke("install_update", { expectedVersion: lastUpdate.latest_version, onEvent });
 
     setUpdateInstallStatus("restartingUpdate", 100);
     await relaunch();
   } catch (error) {
-    const key = String(error);
-    updateInstallError = key === "Error: updaterUnavailable" ? translate("updaterUnavailable") : key;
+    updateInstallError = mapError(error);
     setUpdateInstallStatus("automaticUpdateFailed", updateDownloadPercent, updateInstallError);
   } finally {
     isInstallingUpdate = false;

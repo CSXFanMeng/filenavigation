@@ -91,6 +91,16 @@ jobs:
         with:
           ref: master
 
+      - name: Normalize updater download URLs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p updates
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir updates --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > release-metadata.json
+          node scripts/normalize-updater.mjs updates/latest.json release-metadata.json
+          gh release upload "$GITHUB_REF_NAME" updates/latest.json --repo "$GITHUB_REPOSITORY" --clobber
+
       - name: Publish completed release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -41,6 +41,18 @@ try {
               stats: { files_scanned: 1, directories_scanned: 1, files_matched: 1,
                 directories_matched: 0, skipped_entries: 0, elapsed_ms: 2 } };
           }
+          if (command === "check_for_updates") {
+            return {current_version:"0.1.16", latest_version:"99.0.0", has_update:true,
+              release_name:"FileNavigation v99.0.0", release_notes:"Update test", release_language:"zh-CN",
+              release_url:"https://github.com/CSXFanMeng/filenavigation/releases/tag/v99.0.0", published_at:null, assets:[]};
+          }
+          if (command === "install_update") {
+            window.testInstallVersion = args.expectedVersion;
+            args.onEvent.onmessage({event:"Started",data:{contentLength:10}});
+            args.onEvent.onmessage({event:"Progress",data:{chunkLength:10}});
+            args.onEvent.onmessage({event:"Finished"});
+          }
+          if (command === "plugin:process|restart") window.testRelaunched = true;
         }
       };
       window.emitTestEvent = (name, payload) => callbacks.get(listeners.get(name))({ event: name, id: 0, payload });
@@ -92,6 +104,11 @@ try {
     await page.evaluate(() => window.emitTestEvent("tauri://drag-drop", { paths: ["H:/file.txt"], position: { x: 100, y: 100 } }));
     await page.waitForFunction(() => document.querySelector("#progress-detail").textContent.includes("不存在"));
     assert.equal(await page.locator("#root-path").inputValue(), directory);
+    await page.locator("#open-updates").click();
+    await page.waitForSelector("#install-update:enabled");
+    await page.locator("#install-update").click();
+    await page.waitForFunction(() => window.testRelaunched);
+    assert.equal(await page.evaluate(() => window.testInstallVersion), "99.0.0");
     assert.deepEqual(errors, []);
     console.log(`PASS ${theme} ${width}x${height}: drop, current query, tool switch, invalid file, theme highlight`);
     await page.close();

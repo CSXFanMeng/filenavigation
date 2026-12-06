@@ -61,9 +61,9 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZEMjQzNkY2Q0MwNDZCMEYKUldRUGF3VE05allrL2FpZEt2ZkRjZ1VTc3diSjdYSXpmeXZmbVhSSVoxWUdpN1dVNXVib295T0IK",
       "endpoints": [
-        "https://github.com/CSXFanMeng/filenavigation/releases/latest/download/latest.json",
         "https://raw.githubusercontent.com/CSXFanMeng/filenavigation/master/updates/latest.json",
-        "https://cdn.statically.io/gh/CSXFanMeng/filenavigation/master/updates/latest.json"
+        "https://cdn.jsdelivr.net/gh/CSXFanMeng/filenavigation@master/updates/latest.json",
+        "https://github.com/CSXFanMeng/filenavigation/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

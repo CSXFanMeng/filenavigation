@@ -5,47 +5,80 @@
   "platforms": {
     "windows-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1N1eThuU1FDRSsydE5qYTAyYitPT0IvUzIwUGFwRWpnanFmZTQyT2grdXNvOSt3a0NzTkVLaVpFcGwrSG42NldQa0sxd1RMSVcyZW5GYXVacmo5eHdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDMxCWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X3g2NC1zZXR1cC5leGUKVHRzL0RBYUNZUTh2WFhVN0p1dTNWNDBLbytwQWhCcDBPY1NIWWYreTU5aGMrRFUvYXJSMzdna2lrNGphUGdGTmtHUG1xSm5Ta1QwUWZrR2hDVDRvQ3c9PQo=",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326484"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_windows_x64-setup.exe",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326484"
+      ]
     },
     "windows-x86_64-nsis": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1N1eThuU1FDRSsydE5qYTAyYitPT0IvUzIwUGFwRWpnanFmZTQyT2grdXNvOSt3a0NzTkVLaVpFcGwrSG42NldQa0sxd1RMSVcyZW5GYXVacmo5eHdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDMxCWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X3g2NC1zZXR1cC5leGUKVHRzL0RBYUNZUTh2WFhVN0p1dTNWNDBLbytwQWhCcDBPY1NIWWYreTU5aGMrRFUvYXJSMzdna2lrNGphUGdGTmtHUG1xSm5Ta1QwUWZrR2hDVDRvQ3c9PQo=",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326484"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_windows_x64-setup.exe",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326484"
+      ]
     },
     "windows-x86_64-msi": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1NKRForaFlnaEVLSGNncEorenNYckpXOTRHUFRaK3cyNEw0eTRjOFJ0cjcrQUpNQ0dRUG1lTXhMTjBsUFJaR3BpKzViM3cwZExsamNqL2ErZGpLemdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDMxCWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X3g2NF96aC1DTi5tc2kKTXdWZm42eWswSjhMUVZ0YjIyeG1uNFlUNm1xeHJieW1zd2lhSHZWbXZPZ2JvUWRCL1dpQjQvQ2JHTEJmRzU4VC93SXc5T2JBR2pPTVU1WEJNbUJHQVE9PQo=",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326343"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_windows_x64.msi",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828326343"
+      ]
     },
     "darwin-aarch64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1F4Wm1CZXBlb2FtNHpzQnp0MzkwbmJxRTBtamhKenBEcU9IT2N4cmpSczI0QzltR2xvaStyQlJoZXh5ODg4TnRxZFVZMHpqRUQ1aWliSkZaOW52bWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDgyCWZpbGU6RmlsZU5hdmlnYXRpb24uYXBwLnRhci5negp5c1huV2lpWDdKTVhLaUYyS0NvblFuVklBR0NEbVBvQlA4N0RLOEhSVk1pUDd4WVo3bXBHcytQck1DSXpKZWhRTUEvZFNaaVpqWnBQSHBsb1RJODZDdz09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329794"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_darwin_aarch64.app.tar.gz",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329794"
+      ]
     },
     "darwin-aarch64-app": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1F4Wm1CZXBlb2FtNHpzQnp0MzkwbmJxRTBtamhKenBEcU9IT2N4cmpSczI0QzltR2xvaStyQlJoZXh5ODg4TnRxZFVZMHpqRUQ1aWliSkZaOW52bWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDgyCWZpbGU6RmlsZU5hdmlnYXRpb24uYXBwLnRhci5negp5c1huV2lpWDdKTVhLaUYyS0NvblFuVklBR0NEbVBvQlA4N0RLOEhSVk1pUDd4WVo3bXBHcytQck1DSXpKZWhRTUEvZFNaaVpqWnBQSHBsb1RJODZDdz09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329794"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_darwin_aarch64.app.tar.gz",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329794"
+      ]
     },
     "linux-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1p4YytEY3hpWXhwbG4vWGlWUUtKMlNuY1pRMjA1dk1OaEpkaU9ZV2Q0d0hhYWs2SzBPclRwaVpPK1Q5NVdNN0thb0p5Vk9wSkhPbUpqeUxmYW1xRnc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDg4CWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X2FtZDY0LkFwcEltYWdlCkMwdGxyN3V1TkRpYllQWTg0RG0xYWx3c1ZxQzZRM2E5R295NjNsNnBNR0kvTEl1TzdDUEpSMjM3ODFmUXdxNWh5dUVLUVM0ajBUUWZRRTBubzhYWEFnPT0K",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330208"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_linux_amd64.AppImage",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330208"
+      ]
     },
     "linux-x86_64-appimage": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1p4YytEY3hpWXhwbG4vWGlWUUtKMlNuY1pRMjA1dk1OaEpkaU9ZV2Q0d0hhYWs2SzBPclRwaVpPK1Q5NVdNN0thb0p5Vk9wSkhPbUpqeUxmYW1xRnc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDg4CWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X2FtZDY0LkFwcEltYWdlCkMwdGxyN3V1TkRpYllQWTg0RG0xYWx3c1ZxQzZRM2E5R295NjNsNnBNR0kvTEl1TzdDUEpSMjM3ODFmUXdxNWh5dUVLUVM0ajBUUWZRRTBubzhYWEFnPT0K",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330208"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_linux_amd64.AppImage",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330208"
+      ]
     },
     "linux-x86_64-deb": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL2VtQ2lmQURRdE5RVVpIdmVtWkdKT2FtSzBISzRZY1J3WkhBVHFKYjJ0OStkcDJmbVUvT2pEdXVMVXpIRFRTVXFaWHJwWktlWlRKSDFHQU5jMUJxTUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDg4CWZpbGU6RmlsZU5hdmlnYXRpb25fMC4xLjE2X2FtZDY0LmRlYgpXL1V1R0JCaGZUNk1TZC9aSzh6MHlnYTN0bVA4aEFUd0QyT21hL0NiMS9XcGd3UmwvRHZ3a3B6aVA2L3c1OGdZa3I5K1lIOFd4QktwWjNEeWNkVDdDQT09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329972"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_linux_amd64.deb",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828329972"
+      ]
     },
     "linux-x86_64-rpm": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL2JLSi81MlZTalAxaEcyclk0dk5RZGE0Mi9JZzN6SVMvSE9CcjZoZGRtb1ZSbDBjaU1mUERKVzFISmRWQzRNY21iUGJPVFNmaS9uNFZCSEw3b3haT2dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMDg4CWZpbGU6RmlsZU5hdmlnYXRpb24tMC4xLjE2LTEueDg2XzY0LnJwbQpyNThDOE40NEtZa1lGUkQzRnYvcTdhUStkaDFmaG9YTlpqcVJ5aXNJdGJIdTBKRXpMK05lcm9WZ2YxcU1SYlZvU1NrZmQzUHJVWXQweEtxWENjWEFBQT09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330107"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_linux_x86_64.rpm",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330107"
+      ]
     },
     "darwin-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1pjV1BiQmdyKzhDVTRieUZ2UXNSS2MwL0lCczQzc0lXRElTTHc3UXBFVkdZaGg4WVpkSWg0MTkza0pTbEl4ckoycGZZcXErSlR3ZVhLLzFvMjNLMVFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMTAzCWZpbGU6RmlsZU5hdmlnYXRpb24uYXBwLnRhci5negpqelVBYUd0Tk4weTlPQW5nZE5WOFZnTEc4SEdNWlpIbmZvWEN3TWhCcXNjK1NhZG01TGNqUStwcEZkMjFCNU5FVDNSeW85Zjhzc00wUjNjS3dGNHJEdz09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330925"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_darwin_x64.app.tar.gz",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330925"
+      ]
     },
     "darwin-x86_64-app": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRUGF3VE05allrL1pjV1BiQmdyKzhDVTRieUZ2UXNSS2MwL0lCczQzc0lXRElTTHc3UXBFVkdZaGg4WVpkSWg0MTkza0pTbEl4ckoycGZZcXErSlR3ZVhLLzFvMjNLMVFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzIwMTAzCWZpbGU6RmlsZU5hdmlnYXRpb24uYXBwLnRhci5negpqelVBYUd0Tk4weTlPQW5nZE5WOFZnTEc4SEdNWlpIbmZvWEN3TWhCcXNjK1NhZG01TGNqUStwcEZkMjFCNU5FVDNSeW85Zjhzc00wUjNjS3dGNHJEdz09Cg==",
-      "url": "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330925"
+      "url": "https://github.com/CSXFanMeng/filenavigation/releases/download/v0.1.16/FileNavigation_0.1.16_darwin_x64.app.tar.gz",
+      "fallback_urls": [
+        "https://api.github.com/repos/CSXFanMeng/filenavigation/releases/assets/828330925"
+      ]
     }
   }
 }
