@@ -10,7 +10,37 @@ permissions:
   contents: write
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare one shared draft
+        id: release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const tag = `v${JSON.parse(fs.readFileSync('package.json', 'utf8')).version}`;
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              ...context.repo, per_page: 100
+            });
+            const existing = releases.filter(release => release.tag_name === tag);
+            if (existing.length > 1) throw new Error(`Multiple drafts exist for ${tag}`);
+            let release = existing[0];
+            if (release && !release.draft) throw new Error(`${tag} is already published`);
+            if (!release) {
+              release = (await github.rest.repos.createRelease({
+                ...context.repo, tag_name: tag, target_commitish: context.sha,
+                name: `FileNavigation ${tag}`, body: fs.readFileSync('RELEASE_NOTES.md', 'utf8'),
+                draft: true, prerelease: false
+              })).data;
+            }
+            core.setOutput('release_id', release.id);
+
   build:
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +100,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
           tagName: v__VERSION__
           releaseName: FileNavigation v__VERSION__
           releaseBody: ${{ steps.release-notes.outputs.body }}
@@ -82,7 +113,7 @@ jobs:
           uploadUpdaterSignatures: true
 
   publish:
-    needs: build
+    needs: [prepare, build]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
 
@@ -94,10 +125,11 @@ jobs:
       - name: Normalize updater download URLs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
         run: |
           mkdir -p updates
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir updates --clobber
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > release-metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > release-metadata.json
           node scripts/normalize-updater.mjs updates/latest.json release-metadata.json
           gh release upload "$GITHUB_REF_NAME" updates/latest.json --repo "$GITHUB_REPOSITORY" --clobber
 

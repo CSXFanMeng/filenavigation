@@ -19,3 +19,16 @@ test("publication rejects mismatched releases or unknown assets", () => {
   assert.throws(() => normalizeUpdater(manifest, { ...release, tag_name: "v2.0.0" }));
   assert.throws(() => normalizeUpdater(manifest, { ...release, assets: [] }));
 });
+
+test("publication refuses an incomplete platform matrix", () => {
+  assert.throws(() => normalizeUpdater(manifest, release, ["windows-x86_64", "darwin-aarch64"]), /Missing required updater target/);
+  assert.doesNotThrow(() => normalizeUpdater(manifest, release, ["windows-x86_64"]));
+});
+
+test("draft asset URLs are pinned to the final release tag", () => {
+  const draft = { ...release, assets: [{ ...asset,
+    browser_download_url: asset.browser_download_url.replace("/v1.0.0/", "/untagged-draft/") }] };
+  const result = normalizeUpdater(manifest, draft);
+  assert.equal(result.platforms["windows-x86_64"].url, asset.browser_download_url);
+  assert.deepEqual(normalizeUpdater(result, draft), result);
+});
