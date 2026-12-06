@@ -1,6 +1,6 @@
 [package]
 name = "filenavigation"
-version = "0.1.16"
+version = "0.1.17"
 description = "A fast local directory file finder."
 authors = ["FileNavigation contributors"]
 edition = "2024"

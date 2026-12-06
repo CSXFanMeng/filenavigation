@@ -1,159 +1,159 @@
 <!-- lang:en -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Refreshed light and dark themes with graphite neutrals, berry/coral accents, vertical tool navigation, refined controls, and responsive narrow-window layouts.
-- Drag a folder into the window to search immediately with the current rules. Invalid files are rejected, and rapid drops cannot replace a newer selection.
-- Reduced Windows metadata reads, cancelled superseded scans, and accelerated large-result sorting. Fixed expanding very large folders; added isolated local testing and UI/performance checks.
+- Enabled system proxy discovery for update checks and installer downloads, including Windows proxy settings.
+- Added signed download fallback, a 15-second inactivity timeout and a separate 15-minute download limit. Cached manifests must match the version shown before installation.
+- Release manifests now prefer public download URLs and retain matching asset API fallbacks. Replaced the failing Statically metadata endpoint and added release-time asset/signature validation.
 <!-- /lang -->
 
 <!-- lang:zh-CN -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- 重做深浅主题：采用石墨中性色与莓红／柔珊瑚点色，更新纵向工具导航、控件、列表、设置预览及窄窗口布局。
-- 支持将目录拖入窗口，立即按当前规则搜索；校验无效文件路径，并防止连续拖放时旧请求覆盖新选择。
-- 减少 Windows 重复元数据读取，自动取消过期扫描，加速大量结果排序，修复超大目录展开问题；新增独立本地测试环境及界面、性能检查。
+- 为更新检查与安装包下载启用系统代理发现，支持 Windows 系统代理设置。
+- 新增保留签名校验的下载回退、15 秒无数据超时及独立的 15 分钟下载上限；安装前要求清单版本与界面显示一致。
+- 发布清单优先使用普通 Release 下载地址，并保留对应 Asset API 备用地址；替换失效的 Statically 清单源，增加发布时资产与签名匹配检查。
 <!-- /lang -->
 
 <!-- lang:zh-TW -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- 重新設計深淺主題：採用石墨中性色及莓紅／柔珊瑚點色，更新直向工具導覽、控制項、清單、設定預覽及窄視窗配置。
-- 支援將目錄拖入視窗，立即依目前條件搜尋；驗證無效檔案路徑，並避免連續拖放時舊請求覆蓋新選擇。
-- 減少 Windows 重複讀取中繼資料，自動取消過期掃描，加速大量結果排序，修正超大目錄展開問題；新增獨立本機測試環境及介面、效能檢查。
+- 為更新檢查與安裝套件下載啟用系統代理探索，支援 Windows 系統代理設定。
+- 新增保留簽章驗證的下載備援、15 秒無資料逾時及獨立的 15 分鐘下載上限；安裝前要求清單版本與介面顯示一致。
+- 發布清單優先使用一般 Release 下載位址，並保留對應的 Asset API 備援位址；替換失效的 Statically 清單來源，加入發布時資產及簽章配對檢查。
 <!-- /lang -->
 
 <!-- lang:es -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Temas claro y oscuro renovados con tonos grafito, acentos baya/coral, navegación vertical, controles refinados y diseños adaptables a ventanas estrechas.
-- Arrastra una carpeta a la ventana para buscar con las reglas actuales. Se rechazan archivos no válidos y las selecciones nuevas prevalecen al arrastrar varias veces.
-- Menos lecturas de metadatos en Windows, cancelación de búsquedas obsoletas y ordenación más rápida. Corregida la expansión de carpetas enormes; añadidas pruebas locales aisladas y comprobaciones visuales y de rendimiento.
+- Activada la detección del proxy del sistema para comprobar y descargar actualizaciones, incluida la configuración de Windows.
+- Añadidas rutas alternativas con verificación de firma, 15 segundos de espera sin datos y un límite de descarga de 15 minutos. La versión debe coincidir con la mostrada.
+- Los manifiestos priorizan las URL públicas y conservan la API del mismo archivo como alternativa. Se sustituyó Statically y se valida la correspondencia entre archivos y firmas al publicar.
 <!-- /lang -->
 
 <!-- lang:fr -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Thèmes clair et sombre repensés : tons graphite, accents baie/corail, navigation verticale, contrôles affinés et disposition adaptée aux fenêtres étroites.
-- Glissez un dossier dans la fenêtre pour rechercher avec les règles actuelles. Les fichiers invalides sont refusés et le dépôt le plus récent reste prioritaire.
-- Réduction des lectures de métadonnées Windows, annulation des recherches dépassées et tri accéléré. Correction de l’ouverture des très grands dossiers ; ajout de tests locaux isolés et de contrôles visuels et de performance.
+- Prise en charge du proxy système pour la vérification et le téléchargement des mises à jour, y compris les paramètres Windows.
+- Ajout de téléchargements de secours avec vérification des signatures, délai de 15 secondes sans données et limite de 15 minutes. La version doit correspondre à celle affichée.
+- Les manifestes privilégient les liens publics et conservent l’API du même fichier en secours. Remplacement de Statically et validation des fichiers/signatures à la publication.
 <!-- /lang -->
 
 <!-- lang:de -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Überarbeitete helle und dunkle Designs mit Graphitfarben, Beeren-/Korallakzenten, vertikaler Navigation, verfeinerten Bedienelementen und schmalen Fensterlayouts.
-- Ordner ins Fenster ziehen und sofort mit den aktuellen Regeln suchen. Ungültige Dateien werden abgewiesen; neuere Auswahlen haben bei schnellen Abläufen Vorrang.
-- Weniger Windows-Metadatenzugriffe, Abbruch überholter Suchen und schnellere Ergebnissortierung. Aufklappen sehr großer Ordner korrigiert; isolierte lokale Tests sowie UI- und Leistungsprüfungen ergänzt.
+- System-Proxy-Erkennung für Updateprüfungen und Downloads aktiviert, einschließlich der Windows-Proxyeinstellungen.
+- Signierte Download-Ausweichpfade, 15 Sekunden Leerlaufzeit und ein separates Downloadlimit von 15 Minuten hinzugefügt. Die Version muss der angezeigten entsprechen.
+- Manifeste bevorzugen öffentliche Download-URLs und behalten die passende Asset-API als Ausweichpfad. Statically ersetzt und Zuordnung von Dateien und Signaturen bei Veröffentlichung geprüft.
 <!-- /lang -->
 
 <!-- lang:ja -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- グラファイトの中性色とベリー／コーラルの差し色を使い、明暗テーマ、縦型ナビゲーション、操作部、狭いウィンドウのレイアウトを刷新しました。
-- フォルダーをウィンドウにドロップすると現在の条件ですぐに検索します。無効なファイルを拒否し、連続ドロップでは最新の選択を優先します。
-- Windows のメタデータ読み取りを削減し、古い検索を中止して大量結果の並べ替えを高速化しました。巨大フォルダーの展開を修正し、分離したローカルテストと UI・性能チェックを追加しました。
+- 更新確認とインストーラーのダウンロードでシステムプロキシを検出するようにし、Windows の設定にも対応しました。
+- 署名検証を維持したダウンロードの切り替え、無通信15秒のタイムアウト、全体15分の制限を追加しました。インストール前に表示中のバージョンとの一致を確認します。
+- 公開ダウンロードURLを優先し、同じ資産のAPIを予備として保持します。Statically を置き換え、公開時の資産と署名の対応確認を追加しました。
 <!-- /lang -->
 
 <!-- lang:ko -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- 흑연색 중립 톤과 베리/코랄 강조색으로 밝고 어두운 테마, 세로 탐색, 컨트롤 및 좁은 창 레이아웃을 새롭게 구성했습니다.
-- 폴더를 창에 끌어 놓으면 현재 조건으로 즉시 검색합니다. 잘못된 파일은 거부하며 연속 드롭 시 최신 선택을 유지합니다.
-- Windows 메타데이터 읽기를 줄이고 이전 검색을 취소하며 대량 결과 정렬을 가속했습니다. 매우 큰 폴더 펼치기를 수정하고 독립 로컬 테스트와 UI·성능 검사를 추가했습니다.
+- Windows 설정을 포함하여 업데이트 확인과 설치 파일 다운로드에 시스템 프록시 감지를 활성화했습니다.
+- 서명 검증을 유지하는 다운로드 대체 경로, 15초 무응답 제한 및 별도 15분 다운로드 제한을 추가했습니다. 설치 전 표시된 버전과 일치해야 합니다.
+- 공개 다운로드 URL을 우선하고 동일 파일의 API 주소를 대체 경로로 유지합니다. Statically를 교체하고 게시 시 파일과 서명 일치 검사를 추가했습니다.
 <!-- /lang -->
 
 <!-- lang:pt-BR -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Temas claro e escuro renovados com tons grafite, destaques cereja/coral, navegação vertical, controles refinados e layouts para janelas estreitas.
-- Arraste uma pasta para a janela para pesquisar com as regras atuais. Arquivos inválidos são rejeitados e a seleção mais recente prevalece em arrastos consecutivos.
-- Menos leituras de metadados no Windows, cancelamento de buscas antigas e ordenação mais rápida. Corrigida a expansão de pastas enormes; adicionados testes locais isolados e verificações de interface e desempenho.
+- Ativada a detecção do proxy do sistema para verificar e baixar atualizações, incluindo as configurações do Windows.
+- Adicionadas rotas alternativas com verificação de assinatura, limite de 15 segundos sem dados e de 15 minutos para download. A versão deve corresponder à exibida.
+- Os manifestos priorizam URLs públicas e mantêm a API do mesmo arquivo como alternativa. Statically substituído e correspondência de arquivos e assinaturas validada na publicação.
 <!-- /lang -->
 
 <!-- lang:ru -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Обновлены светлая и тёмная темы: графитовые тона, ягодные/коралловые акценты, вертикальная навигация, аккуратные элементы управления и адаптация к узким окнам.
-- Перетащите папку в окно для поиска с текущими правилами. Недопустимые файлы отклоняются, а при последовательных переносах сохраняется последний выбор.
-- Сокращено чтение метаданных Windows, отменяются устаревшие поиски, ускорена сортировка. Исправлено раскрытие огромных папок; добавлены изолированные локальные тесты и проверки интерфейса и производительности.
+- Включено обнаружение системного прокси для проверки и скачивания обновлений, включая настройки Windows.
+- Добавлены резервные пути с проверкой подписи, тайм-аут 15 секунд без данных и общий лимит 15 минут. Перед установкой версия должна совпадать с показанной.
+- Манифесты предпочитают публичные ссылки, сохраняя API того же файла как резерв. Statically заменён; при публикации проверяется соответствие файлов и подписей.
 <!-- /lang -->
 
 <!-- lang:ar -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- تجديد المظهرين الفاتح والداكن بألوان جرافيت محايدة ولمسات توتية ومرجانية وتنقل رأسي وعناصر تحكم محسنة وتخطيط للنوافذ الضيقة.
-- اسحب مجلدا إلى النافذة للبحث فورا بالقواعد الحالية. تُرفض الملفات غير الصالحة وتبقى الأولوية لأحدث اختيار عند تكرار السحب.
-- تقليل قراءة بيانات Windows الوصفية وإلغاء عمليات البحث القديمة وتسريع ترتيب النتائج. إصلاح توسيع المجلدات الضخمة وإضافة اختبارات محلية معزولة وفحوص الواجهة والأداء.
+- تفعيل اكتشاف وكيل النظام لفحص التحديثات وتنزيلها، بما في ذلك إعدادات Windows.
+- إضافة مسارات تنزيل بديلة مع التحقق من التوقيع، ومهلة 15 ثانية دون بيانات وحد تنزيل 15 دقيقة. يجب أن تطابق النسخة المعروضة قبل التثبيت.
+- تفضيل روابط التنزيل العامة مع إبقاء واجهة API للملف نفسه بديلا. استبدال Statically والتحقق من تطابق الملفات والتوقيعات عند النشر.
 <!-- /lang -->
 
 <!-- lang:hi -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- ग्रेफाइट तटस्थ रंगों और बेरी/कोरल हाइलाइट के साथ हल्की व गहरी थीम, लंबवत नेविगेशन, नियंत्रण और संकरी विंडो लेआउट को नया रूप दिया गया।
-- फ़ोल्डर को विंडो में खींचकर वर्तमान नियमों से तुरंत खोजें। अमान्य फ़ाइलें अस्वीकार होती हैं और लगातार ड्रॉप में नवीनतम चयन बना रहता है।
-- Windows मेटाडेटा पढ़ना घटाया, पुरानी खोजें रद्द कीं और परिणाम छँटाई तेज की। बहुत बड़े फ़ोल्डर खोलने की समस्या ठीक की; अलग स्थानीय परीक्षण और UI व प्रदर्शन जाँच जोड़ी गई।
+- अपडेट जाँच और इंस्टॉलर डाउनलोड में Windows सेटिंग सहित सिस्टम प्रॉक्सी पहचान सक्षम की गई।
+- हस्ताक्षर सत्यापन के साथ वैकल्पिक डाउनलोड, 15 सेकंड बिना डेटा की सीमा और अलग 15 मिनट की डाउनलोड सीमा जोड़ी गई। स्थापना से पहले संस्करण स्क्रीन से मेल खाना चाहिए।
+- मैनिफ़ेस्ट सार्वजनिक डाउनलोड URL को प्राथमिकता देते हैं और उसी फ़ाइल का API विकल्प रखते हैं। Statically बदला गया और प्रकाशन के समय फ़ाइल व हस्ताक्षर मिलान की जाँच जोड़ी गई।
 <!-- /lang -->
 
 <!-- lang:it -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Temi chiaro e scuro rinnovati con toni grafite, accenti bacca/corallo, navigazione verticale, controlli raffinati e layout per finestre strette.
-- Trascina una cartella nella finestra per cercare con le regole attuali. I file non validi vengono rifiutati e prevale la selezione più recente.
-- Meno letture dei metadati Windows, annullamento delle ricerche obsolete e ordinamento più rapido. Corretta l’espansione di cartelle enormi; aggiunti test locali isolati e controlli di interfaccia e prestazioni.
+- Attivato il rilevamento del proxy di sistema per controlli e download degli aggiornamenti, incluse le impostazioni Windows.
+- Aggiunti percorsi alternativi con verifica della firma, timeout di 15 secondi senza dati e limite totale di 15 minuti. La versione deve coincidere con quella visualizzata.
+- I manifesti preferiscono URL pubblici e mantengono l’API dello stesso file come alternativa. Sostituito Statically e aggiunta la convalida di file e firme alla pubblicazione.
 <!-- /lang -->
 
 <!-- lang:nl -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Vernieuwde lichte en donkere thema’s met grafietkleuren, bes-/koraalaccenten, verticale navigatie, verfijnde bediening en indelingen voor smalle vensters.
-- Sleep een map naar het venster om direct met de huidige regels te zoeken. Ongeldige bestanden worden geweigerd en de nieuwste selectie krijgt voorrang.
-- Minder Windows-metadatalezingen, annulering van verouderde zoekopdrachten en sneller sorteren. Uitklappen van zeer grote mappen hersteld; geïsoleerde lokale tests en UI- en prestatiecontroles toegevoegd.
+- Systeemproxydetectie ingeschakeld voor updatecontroles en downloads, inclusief Windows-instellingen.
+- Downloadalternatieven met handtekeningcontrole toegevoegd, met 15 seconden zonder gegevens en een totale limiet van 15 minuten. De versie moet overeenkomen met de getoonde versie.
+- Manifesten geven voorrang aan openbare download-URL’s en behouden de API van hetzelfde bestand als alternatief. Statically vervangen en bestanden/handtekeningen bij publicatie gecontroleerd.
 <!-- /lang -->
 
 <!-- lang:tr -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Açık ve koyu temalar grafit tonları, meyve/mercan vurguları, dikey gezinme, yenilenen kontroller ve dar pencere düzenleriyle güncellendi.
-- Geçerli kurallarla hemen aramak için pencereye bir klasör sürükleyin. Geçersiz dosyalar reddedilir ve art arda bırakmalarda en yeni seçim korunur.
-- Windows meta veri okumaları azaltıldı, eski aramalar iptal edildi ve sıralama hızlandırıldı. Çok büyük klasörleri açma sorunu düzeltildi; yalıtılmış yerel testler ve arayüz/performans kontrolleri eklendi.
+- Windows ayarları dahil güncelleme kontrolü ve indirme için sistem proxy algılama etkinleştirildi.
+- İmza doğrulamalı alternatif indirme yolları, 15 saniye veri gelmeme ve ayrı 15 dakika indirme sınırı eklendi. Kurulumdan önce sürüm ekrandakiyle eşleşmelidir.
+- Manifestler herkese açık indirme URL’lerini tercih eder ve aynı dosyanın API adresini yedek tutar. Statically değiştirildi; yayında dosya/imza eşleşmesi doğrulanır.
 <!-- /lang -->
 
 <!-- lang:vi -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Làm mới giao diện sáng và tối với tông than chì, điểm nhấn đỏ mọng/san hô, điều hướng dọc, điều khiển tinh gọn và bố cục cho cửa sổ hẹp.
-- Kéo thư mục vào cửa sổ để tìm ngay theo điều kiện hiện tại. Từ chối tệp không hợp lệ và giữ lựa chọn mới nhất khi thả liên tiếp.
-- Giảm đọc siêu dữ liệu Windows, hủy tìm kiếm cũ và tăng tốc sắp xếp. Sửa mở rộng thư mục rất lớn; bổ sung môi trường kiểm thử cục bộ riêng và kiểm tra giao diện, hiệu năng.
+- Bật phát hiện proxy hệ thống khi kiểm tra và tải cập nhật, bao gồm cài đặt Windows.
+- Thêm đường tải dự phòng có xác minh chữ ký, giới hạn 15 giây không có dữ liệu và tổng thời gian tải 15 phút. Phiên bản phải khớp với phiên bản hiển thị trước khi cài.
+- Ưu tiên URL tải công khai, giữ API của cùng tệp làm dự phòng. Thay Statically và kiểm tra tệp/chữ ký khớp nhau khi phát hành.
 <!-- /lang -->
 
 <!-- lang:id -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Tema terang dan gelap diperbarui dengan warna grafit, aksen beri/koral, navigasi vertikal, kontrol yang lebih rapi, dan tata letak untuk jendela sempit.
-- Seret folder ke jendela untuk langsung mencari dengan aturan saat ini. File tidak valid ditolak dan pilihan terbaru tetap diutamakan saat menyeret berulang.
-- Mengurangi pembacaan metadata Windows, membatalkan pencarian lama, dan mempercepat pengurutan. Memperbaiki pembukaan folder sangat besar; menambahkan pengujian lokal terpisah serta pemeriksaan UI dan kinerja.
+- Mengaktifkan deteksi proxy sistem untuk pemeriksaan dan unduhan pembaruan, termasuk pengaturan Windows.
+- Menambahkan jalur unduhan cadangan dengan verifikasi tanda tangan, batas 15 detik tanpa data dan total 15 menit. Versi harus sesuai dengan yang ditampilkan sebelum instalasi.
+- Manifes mengutamakan URL unduhan publik dan menyimpan API file yang sama sebagai cadangan. Mengganti Statically dan memvalidasi kecocokan file/tanda tangan saat rilis.
 <!-- /lang -->
 
 <!-- lang:th -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- ปรับธีมสว่างและมืดด้วยสีกราไฟต์และสีเน้นเบอร์รี/คอรัล แถบเครื่องมือแนวตั้ง ตัวควบคุมใหม่ และเค้าโครงสำหรับหน้าต่างแคบ
-- ลากโฟลเดอร์มาวางในหน้าต่างเพื่อค้นหาทันทีตามเงื่อนไขปัจจุบัน ปฏิเสธไฟล์ที่ไม่ถูกต้องและใช้ตัวเลือกล่าสุดเมื่อวางต่อเนื่อง
-- ลดการอ่านเมทาดาทา Windows ยกเลิกการค้นหาเก่า และเร่งการเรียงผลลัพธ์ แก้การขยายโฟลเดอร์ขนาดใหญ่ พร้อมเพิ่มการทดสอบในเครื่องแบบแยกและการตรวจ UI/ประสิทธิภาพ
+- เปิดใช้การตรวจหาพร็อกซีระบบสำหรับตรวจสอบและดาวน์โหลดอัปเดต รวมการตั้งค่า Windows
+- เพิ่มเส้นทางดาวน์โหลดสำรองที่ตรวจลายเซ็น จำกัดช่วงไม่มีข้อมูล 15 วินาทีและเวลารวม 15 นาที ต้องตรงกับเวอร์ชันที่แสดงก่อนติดตั้ง
+- ให้ความสำคัญกับ URL ดาวน์โหลดสาธารณะและเก็บ API ของไฟล์เดียวกันเป็นสำรอง เปลี่ยน Statically และตรวจความตรงกันของไฟล์กับลายเซ็นเมื่อเผยแพร่
 <!-- /lang -->
 
 <!-- lang:pl -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Odświeżono jasny i ciemny motyw: grafitowe odcienie, akcenty jagodowe/koralowe, pionowa nawigacja, dopracowane kontrolki i układ dla wąskich okien.
-- Przeciągnij folder do okna, aby od razu wyszukać według bieżących reguł. Nieprawidłowe pliki są odrzucane, a najnowszy wybór ma pierwszeństwo.
-- Ograniczono odczyty metadanych Windows, anulowane są stare wyszukiwania, przyspieszono sortowanie. Naprawiono rozwijanie ogromnych folderów; dodano izolowane testy lokalne oraz kontrole UI i wydajności.
+- Włączono wykrywanie systemowego proxy przy sprawdzaniu i pobieraniu aktualizacji, w tym ustawień Windows.
+- Dodano zapasowe ścieżki z weryfikacją podpisu, limit 15 sekund bez danych i 15 minut pobierania. Wersja musi zgadzać się z wyświetlaną przed instalacją.
+- Manifesty preferują publiczne adresy pobierania, zachowując API tego samego pliku jako zapasowe. Zastąpiono Statically i dodano kontrolę plików/podpisów przy publikacji.
 <!-- /lang -->
 
 <!-- lang:uk -->
-## FileNavigation v0.1.16
+## FileNavigation v0.1.17
 
-- Оновлено світлу й темну теми: графітові відтінки, ягідні/коралові акценти, вертикальна навігація, вдосконалені елементи керування та вузькі вікна.
-- Перетягніть папку у вікно для пошуку з поточними правилами. Недопустимі файли відхиляються, а під час послідовних перетягувань зберігається останній вибір.
-- Зменшено читання метаданих Windows, скасовуються застарілі пошуки, прискорено сортування. Виправлено розгортання величезних папок; додано ізольовані локальні тести та перевірки інтерфейсу й продуктивності.
+- Увімкнено виявлення системного проксі для перевірки й завантаження оновлень, зокрема налаштувань Windows.
+- Додано резервні шляхи з перевіркою підпису, 15 секунд без даних і загальний ліміт 15 хвилин. Перед установленням версія має збігатися з показаною.
+- Маніфести надають перевагу публічним посиланням, зберігаючи API того самого файлу як резерв. Замінено Statically й додано перевірку відповідності файлів і підписів під час публікації.
 <!-- /lang -->
