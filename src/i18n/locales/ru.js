@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Группа ${index}`, keptCopy: "Оставить", openItem: "Открыть файл", duplicateKeepRequired: "В каждой группе должен остаться хотя бы один файл.", duplicateTaskFailed: "Не удалось завершить поиск дубликатов.", invalidDuplicateSource: "Выберите допустимый источник.", duplicateCancelled: "Поиск дубликатов отменён.", duplicateSelectionChanged: "Выбранные файлы изменились или больше не совпадают. Выполните сканирование снова.", noDuplicateSelection: "Выберите хотя бы одну копию.", duplicateDeleteFailed: "Не удалось переместить файлы в корзину.", duplicatesDeleteComplete: "Очистка завершена", duplicatesDeleteCompleteDetail: "Выбранные копии перемещены в корзину.", duplicatesDeletedDetail: (count, size) => `Перемещено файлов: ${count} · освобождено ${size}`, duplicatesDeletePartial: "Очистка выполнена частично", duplicatesDeletePartialDetail: (deleted, failed) => `Перемещено: ${deleted}; не удалось переместить: ${failed}.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Журнал диагностики",
+  "logLevel": "Уровень журнала",
+  "logAll": "Все уровни",
+  "logInfo": "Информация",
+  "logWarn": "Предупреждения",
+  "logError": "Ошибки",
+  "refreshLogs": "Обновить журнал",
+  "openLogDirectory": "Открыть папку журнала",
+  "logEmpty": "Нет подходящих записей",
+  "logStorageError": "Не удалось сохранить журнал:",
+  "logDropped": "Записи, не сохранённые на диск",
+  "diagnosticsUnavailable": "Журнал диагностики недоступен"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Занятые файлы",
+  "lockFilePlaceholder": "Выберите или перетащите один файл",
+  "inspectLocks": "Проверить занятость",
+  "locksReady": "Готово к проверке",
+  "locksInspecting": "Проверка занятости файла",
+  "locksFound": "Программы, использующие файл",
+  "locksNone": "Видимые программы не найдены",
+  "locksFailed": "Ошибка операции с занятым файлом",
+  "unlockFile": "Освободить файл",
+  "unlockConfirmTitle": "Завершить программы?",
+  "unlockWarning": "Завершение может привести к потере несохранённых данных и повлиять на другие файлы. Сохраните работу перед продолжением.",
+  "confirmUnlock": "Завершить и освободить",
+  "locksUnlocking": "Запрос завершения",
+  "lockUnknown": "Недоступно",
+  "lockExecutable": "Исполняемый файл",
+  "lockCommandLine": "Командная строка",
+  "lockUser": "Пользователь / UID",
+  "lockParentPid": "PID родителя",
+  "lockStartedAt": "Время запуска",
+  "lockService": "Служба",
+  "lockSession": "ID сеанса",
+  "lockApplicationType": "Тип приложения",
+  "lockIdentity": "Идентификатор создания",
+  "lockEndRequested": "Запрошено завершение процесса"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Проверка устарела либо файл или процесс изменился. Повторите проверку.",
+  "fileLockUnsafeProcess": "Проверка безопасности не пройдена. Автоматическое завершение запрещено.",
+  "fileLockDetailsUnavailable": "Часть сведений недоступна из-за прав или ограничений системы.",
+  "fileLockInspectFailed": "Не удалось проверить занятость. Подробности в журнале диагностики.",
+  "fileLockUnlockFailed": "Не удалось завершить программу. Повторите проверку и откройте журнал.",
+  "fileLockLsofRequired": "Для проверки занятости файлов установите lsof.",
+  "fileLockSnapshotWarning": "Это снимок состояния. Права могут скрывать процессы; пустой список не гарантирует освобождение.",
+  "fileLockForceTerminateWarning": "В Windows разрешённые программы принудительно завершаются без сохранения.",
+  "fileLockIncompleteInspection": "Проверка неполная. Автоматическое освобождение запрещено.",
+  "fileLockSingleFile": "Перетащите ровно один обычный файл.",
+  "fileLockSigtermWarning": "Запрашивается обычное завершение. Программа может отказаться или оставить файл открытым.",
+  "fileLockStillOccupied": "Файл всё ещё используется. Проверьте оставшиеся программы и результаты."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Перезапускаемая","lockYes":"Да","lockNo":"Нет"});
+
 export default messages;

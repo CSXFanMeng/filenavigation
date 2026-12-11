@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Grup ${index}`, keptCopy: "Simpan", openItem: "Buka file", duplicateKeepRequired: "Setidaknya satu file harus tersisa di setiap grup.", duplicateTaskFailed: "Pemindaian duplikat tidak dapat diselesaikan.", invalidDuplicateSource: "Pilih sumber yang valid.", duplicateCancelled: "Pemindaian duplikat dibatalkan.", duplicateSelectionChanged: "File terpilih berubah atau tidak lagi identik. Pindai lagi.", noDuplicateSelection: "Pilih setidaknya satu salinan.", duplicateDeleteFailed: "File tidak dapat dipindahkan ke tempat sampah.", duplicatesDeleteComplete: "Pembersihan selesai", duplicatesDeleteCompleteDetail: "Salinan terpilih dipindahkan ke tempat sampah.", duplicatesDeletedDetail: (count, size) => `${count} file dipindahkan · ${size} dibebaskan`, duplicatesDeletePartial: "Pembersihan sebagian", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} file dipindahkan; ${failed} gagal dipindahkan.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Log diagnostik",
+  "logLevel": "Tingkat log",
+  "logAll": "Semua tingkat",
+  "logInfo": "Informasi",
+  "logWarn": "Peringatan",
+  "logError": "Kesalahan",
+  "refreshLogs": "Segarkan log",
+  "openLogDirectory": "Buka folder log",
+  "logEmpty": "Tidak ada log yang cocok",
+  "logStorageError": "Tidak dapat menyimpan log:",
+  "logDropped": "Entri yang tidak ditulis ke disk",
+  "diagnosticsUnavailable": "Log diagnostik tidak tersedia"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Penggunaan berkas",
+  "lockFilePlaceholder": "Pilih atau jatuhkan satu berkas",
+  "inspectLocks": "Periksa penggunaan",
+  "locksReady": "Siap memeriksa",
+  "locksInspecting": "Memeriksa penggunaan berkas",
+  "locksFound": "Program yang menggunakan berkas",
+  "locksNone": "Tidak ada program yang terlihat",
+  "locksFailed": "Operasi berkas gagal",
+  "unlockFile": "Bebaskan berkas",
+  "unlockConfirmTitle": "Akhiri program?",
+  "unlockWarning": "Mengakhiri program ini dapat menghilangkan data yang belum disimpan dan memengaruhi berkas lain. Simpan pekerjaan sebelum melanjutkan.",
+  "confirmUnlock": "Akhiri dan bebaskan",
+  "locksUnlocking": "Meminta penutupan",
+  "lockUnknown": "Tidak tersedia",
+  "lockExecutable": "Berkas program",
+  "lockCommandLine": "Baris perintah",
+  "lockUser": "Pengguna / UID",
+  "lockParentPid": "PID induk",
+  "lockStartedAt": "Waktu mulai",
+  "lockService": "Layanan",
+  "lockSession": "ID sesi",
+  "lockApplicationType": "Jenis aplikasi",
+  "lockIdentity": "Identitas pembuatan",
+  "lockEndRequested": "Pengakhiran proses diminta"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Pemeriksaan kedaluwarsa atau berkas atau proses berubah. Periksa lagi.",
+  "fileLockUnsafeProcess": "Pemeriksaan keamanan gagal. Penutupan otomatis dinonaktifkan.",
+  "fileLockDetailsUnavailable": "Sebagian informasi tidak tersedia karena izin atau batas sistem.",
+  "fileLockInspectFailed": "Tidak dapat memeriksa penggunaan. Lihat log diagnostik.",
+  "fileLockUnlockFailed": "Tidak dapat mengakhiri program. Periksa lagi dan lihat log.",
+  "fileLockLsofRequired": "Pasang lsof untuk memeriksa penggunaan berkas pada sistem ini.",
+  "fileLockSnapshotWarning": "Ini cuplikan keadaan. Izin dapat menyembunyikan proses; daftar kosong tidak menjamin berkas bebas.",
+  "fileLockForceTerminateWarning": "Di Windows, program yang diizinkan dihentikan paksa tanpa menyimpan.",
+  "fileLockIncompleteInspection": "Pemeriksaan tidak lengkap. Pembebasan otomatis dinonaktifkan.",
+  "fileLockSingleFile": "Jatuhkan tepat satu berkas biasa.",
+  "fileLockSigtermWarning": "Penutupan normal diminta. Program dapat menolak atau tetap membuka berkas.",
+  "fileLockStillOccupied": "Berkas masih digunakan. Tinjau program dan hasil yang tersisa."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Dapat dimulai ulang","lockYes":"Ya","lockNo":"Tidak"});
+
 export default messages;

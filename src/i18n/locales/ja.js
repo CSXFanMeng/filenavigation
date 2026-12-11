@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `グループ ${index}`, keptCopy: "保持", openItem: "ファイルを開く", duplicateKeepRequired: "各グループに少なくとも1ファイル残す必要があります。", duplicateTaskFailed: "重複スキャンを完了できませんでした。", invalidDuplicateSource: "有効なスキャン元を選択してください。", duplicateCancelled: "重複スキャンはキャンセルされました。", duplicateSelectionChanged: "選択したファイルが変更されたか同一ではなくなりました。再スキャンしてください。", noDuplicateSelection: "重複コピーを1つ以上選択してください。", duplicateDeleteFailed: "選択したファイルをごみ箱へ移動できませんでした。", duplicatesDeleteComplete: "クリーンアップ完了", duplicatesDeleteCompleteDetail: "選択したコピーをごみ箱へ移動しました。", duplicatesDeletedDetail: (count, size) => `${count} ファイルを移動 · ${size} 解放`, duplicatesDeletePartial: "一部クリーンアップ完了", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} ファイルを移動し、${failed} ファイルは移動できませんでした。`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "診断ログ",
+  "logLevel": "ログレベル",
+  "logAll": "すべてのレベル",
+  "logInfo": "情報",
+  "logWarn": "警告",
+  "logError": "エラー",
+  "refreshLogs": "ログを更新",
+  "openLogDirectory": "ログフォルダーを開く",
+  "logEmpty": "該当するログはありません",
+  "logStorageError": "ログを保存できません：",
+  "logDropped": "ディスクに記録されなかったログ数",
+  "diagnosticsUnavailable": "診断ログを利用できません"
+});
+
+Object.assign(messages, {
+  "toolLocks": "ファイルの使用状況",
+  "lockFilePlaceholder": "ファイルを1つ選択またはドロップ",
+  "inspectLocks": "使用状況を確認",
+  "locksReady": "確認待ち",
+  "locksInspecting": "ファイルの使用状況を確認中",
+  "locksFound": "使用中のプログラム",
+  "locksNone": "確認できる使用中プログラムはありません",
+  "locksFailed": "ファイル操作に失敗しました",
+  "unlockFile": "使用を解除",
+  "unlockConfirmTitle": "使用中のプログラムを終了しますか？",
+  "unlockWarning": "終了すると未保存のデータが失われ、他のファイルにも影響する可能性があります。作業を保存してから続行してください。",
+  "confirmUnlock": "終了して解除",
+  "locksUnlocking": "終了を要求中",
+  "lockUnknown": "取得できません",
+  "lockExecutable": "実行ファイル",
+  "lockCommandLine": "コマンドライン",
+  "lockUser": "ユーザー / UID",
+  "lockParentPid": "親 PID",
+  "lockStartedAt": "起動日時",
+  "lockService": "サービス",
+  "lockSession": "セッション ID",
+  "lockApplicationType": "アプリの種類",
+  "lockIdentity": "作成識別子",
+  "lockEndRequested": "プロセスの終了を要求しました"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "確認が期限切れか、ファイルまたはプロセスが変わりました。再確認してください。",
+  "fileLockUnsafeProcess": "安全性を確認できないため、このプロセスの自動終了は無効です。",
+  "fileLockDetailsUnavailable": "権限またはシステムの制限で一部の情報を取得できません。",
+  "fileLockInspectFailed": "使用状況を確認できません。詳細は診断ログをご確認ください。",
+  "fileLockUnlockFailed": "プログラムを終了できません。再確認し、診断ログをご確認ください。",
+  "fileLockLsofRequired": "このシステムでは使用状況の確認に lsof が必要です。",
+  "fileLockSnapshotWarning": "現在の状態のスナップショットです。権限で使用者が隠れる場合があり、空の一覧でも解除済みとは限りません。",
+  "fileLockForceTerminateWarning": "Windows では対象プログラムを保存せずに強制終了します。",
+  "fileLockIncompleteInspection": "確認結果が不完全なため、自動解除は無効です。",
+  "fileLockSingleFile": "通常のファイルを1つだけドロップしてください。",
+  "fileLockSigtermWarning": "通常終了を要求します。プログラムが拒否したり使用を続けたりする場合があります。",
+  "fileLockStillOccupied": "ファイルはまだ使用中です。残りのプログラムと結果をご確認ください。"
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"再起動可能","lockYes":"はい","lockNo":"いいえ"});
+
 export default messages;

@@ -6,6 +6,8 @@ FileNavigation, seçilen yerel dizindeki dosya ve klasörleri bulmak için Rust 
 
 ## Özellikler
 
+- Kaynak kodları, çağrı yığınları ve ayarlarda görüntüleyici içeren yerel dönen INFO/WARN/ERROR günlükleri ([DIAGNOSTICS.md](../DIAGNOSTICS.md))
+- Ayrıntılı program bilgileriyle dosya kullanımı denetimi ve onaylı, kimliği doğrulanmış serbest bırakma
 - Yerel dosya ve klasör arama
 - Yerel bir klasörü pencereye sürükleyerek geçerli arama kurallarıyla hemen arayın
 - Tek dosyalar, tüm klasörler ve filtrelenmiş sonuçlar için karşılaştırılabilir genel parmak izli yerel SHA-256/SHA-512 bütünlük doğrulaması

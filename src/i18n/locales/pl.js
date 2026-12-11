@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Grupa ${index}`, keptCopy: "Zachowaj", openItem: "Otwórz plik", duplicateKeepRequired: "W każdej grupie musi pozostać co najmniej jeden plik.", duplicateTaskFailed: "Nie udało się zakończyć skanowania.", invalidDuplicateSource: "Wybierz prawidłowe źródło.", duplicateCancelled: "Skanowanie duplikatów anulowano.", duplicateSelectionChanged: "Wybrane pliki zmieniły się lub nie są już identyczne. Zeskanuj ponownie.", noDuplicateSelection: "Wybierz co najmniej jedną kopię.", duplicateDeleteFailed: "Nie udało się przenieść plików do kosza.", duplicatesDeleteComplete: "Czyszczenie zakończone", duplicatesDeleteCompleteDetail: "Wybrane kopie przeniesiono do kosza.", duplicatesDeletedDetail: (count, size) => `Przeniesiono ${count} plików · odzyskano ${size}`, duplicatesDeletePartial: "Czyszczenie częściowe", duplicatesDeletePartialDetail: (deleted, failed) => `Przeniesiono ${deleted} plików; ${failed} nie udało się przenieść.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Dzienniki diagnostyczne",
+  "logLevel": "Poziom dziennika",
+  "logAll": "Wszystkie poziomy",
+  "logInfo": "Informacje",
+  "logWarn": "Ostrzeżenia",
+  "logError": "Błędy",
+  "refreshLogs": "Odśwież dzienniki",
+  "openLogDirectory": "Otwórz folder dzienników",
+  "logEmpty": "Brak pasujących wpisów",
+  "logStorageError": "Nie można zapisać dzienników:",
+  "logDropped": "Wpisy niezapisane na dysku",
+  "diagnosticsUnavailable": "Dzienniki diagnostyczne są niedostępne"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Zajęte pliki",
+  "lockFilePlaceholder": "Wybierz lub upuść jeden plik",
+  "inspectLocks": "Sprawdź zajętość",
+  "locksReady": "Gotowe do sprawdzenia",
+  "locksInspecting": "Sprawdzanie zajętości pliku",
+  "locksFound": "Programy używające pliku",
+  "locksNone": "Brak widocznych programów",
+  "locksFailed": "Operacja na pliku nie powiodła się",
+  "unlockFile": "Zwolnij plik",
+  "unlockConfirmTitle": "Zakończyć programy?",
+  "unlockWarning": "Zakończenie może spowodować utratę niezapisanych danych i wpłynąć na inne pliki. Przed kontynuacją zapisz pracę.",
+  "confirmUnlock": "Zakończ i zwolnij",
+  "locksUnlocking": "Żądanie zamknięcia",
+  "lockUnknown": "Niedostępne",
+  "lockExecutable": "Plik wykonywalny",
+  "lockCommandLine": "Wiersz poleceń",
+  "lockUser": "Użytkownik / UID",
+  "lockParentPid": "PID rodzica",
+  "lockStartedAt": "Czas uruchomienia",
+  "lockService": "Usługa",
+  "lockSession": "ID sesji",
+  "lockApplicationType": "Typ aplikacji",
+  "lockIdentity": "Tożsamość utworzenia",
+  "lockEndRequested": "Zażądano zakończenia procesu"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Kontrola wygasła albo plik lub proces się zmienił. Sprawdź ponownie.",
+  "fileLockUnsafeProcess": "Kontrole bezpieczeństwa nie powiodły się. Automatyczne zamknięcie jest zablokowane.",
+  "fileLockDetailsUnavailable": "Część informacji jest niedostępna z powodu uprawnień lub ograniczeń systemu.",
+  "fileLockInspectFailed": "Nie można sprawdzić zajętości. Zobacz dzienniki diagnostyczne.",
+  "fileLockUnlockFailed": "Nie można zakończyć programu. Sprawdź ponownie i zobacz dzienniki.",
+  "fileLockLsofRequired": "Zainstaluj lsof, aby sprawdzać użycie plików w tym systemie.",
+  "fileLockSnapshotWarning": "To chwilowy stan. Uprawnienia mogą ukrywać procesy; pusta lista nie gwarantuje zwolnienia pliku.",
+  "fileLockForceTerminateWarning": "W Windows dozwolone programy są kończone siłowo bez zapisywania.",
+  "fileLockIncompleteInspection": "Kontrola niepełna. Automatyczne zwalnianie jest zablokowane.",
+  "fileLockSingleFile": "Upuść dokładnie jeden zwykły plik.",
+  "fileLockSigtermWarning": "Żądane jest normalne zamknięcie. Program może odmówić lub nadal używać pliku.",
+  "fileLockStillOccupied": "Plik jest nadal używany. Sprawdź pozostałe programy i wyniki."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Można uruchomić ponownie","lockYes":"Tak","lockNo":"Nie"});
+
 export default messages;

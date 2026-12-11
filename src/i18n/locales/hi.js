@@ -120,4 +120,81 @@ const messages = {
     duplicateGroupTitle: (index) => `समूह ${index}`, keptCopy: "रखें", openItem: "फ़ाइल खोलें", duplicateKeepRequired: "हर समूह में कम से कम एक फ़ाइल रहनी चाहिए।", duplicateTaskFailed: "डुप्लिकेट स्कैन पूरा नहीं हुआ।", invalidDuplicateSource: "मान्य स्रोत चुनें।", duplicateCancelled: "डुप्लिकेट स्कैन रद्द हुआ।", duplicateSelectionChanged: "चुनी फ़ाइलें बदल गईं या अब समान नहीं हैं। फिर स्कैन करें।", noDuplicateSelection: "कम से कम एक डुप्लिकेट प्रति चुनें।", duplicateDeleteFailed: "फ़ाइलें ट्रैश में नहीं भेजी जा सकीं।", duplicatesDeleteComplete: "सफाई पूरी", duplicatesDeleteCompleteDetail: "चुनी प्रतियां ट्रैश में भेज दी गईं।", duplicatesDeletedDetail: (count, size) => `${count} फ़ाइलें भेजीं · ${size} खाली`, duplicatesDeletePartial: "सफाई आंशिक", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} फ़ाइलें भेजीं; ${failed} नहीं भेजी जा सकीं।`
 };
 
+Object.assign(messages, {
+  "diagnosticsTitle": "निदान लॉग",
+  "logLevel": "लॉग स्तर",
+  "logAll": "सभी स्तर",
+  "logInfo": "जानकारी",
+  "logWarn": "चेतावनियाँ",
+  "logError": "त्रुटियाँ",
+  "refreshLogs": "लॉग रीफ़्रेश करें",
+  "openLogDirectory": "लॉग फ़ोल्डर खोलें",
+  "logEmpty": "कोई मेल खाता लॉग नहीं",
+  "logStorageError": "लॉग सहेज नहीं सके:",
+  "logDropped": "डिस्क पर न लिखे गए लॉग",
+  "diagnosticsUnavailable": "निदान लॉग उपलब्ध नहीं हैं"
+});
+
+Object.assign(messages, {
+  "toolLocks": "फ़ाइल उपयोग",
+  "lockFilePlaceholder": "एक फ़ाइल चुनें या छोड़ें",
+  "inspectLocks": "उपयोग जाँचें",
+  "locksReady": "जाँच के लिए तैयार",
+  "locksInspecting": "फ़ाइल उपयोग की जाँच जारी",
+  "locksFound": "फ़ाइल उपयोग करने वाले प्रोग्राम",
+  "locksNone": "कोई दृश्य प्रोग्राम नहीं मिला",
+  "locksFailed": "फ़ाइल उपयोग कार्रवाई विफल",
+  "unlockFile": "फ़ाइल मुक्त करें",
+  "unlockConfirmTitle": "प्रोग्राम बंद करें?",
+  "unlockWarning": "इन प्रोग्रामों को बंद करने से बिना सहेजा डेटा खो सकता है और अन्य फ़ाइलें प्रभावित हो सकती हैं। पहले काम सहेजें।",
+  "confirmUnlock": "बंद करें और मुक्त करें",
+  "locksUnlocking": "बंद करने का अनुरोध जारी",
+  "lockUnknown": "उपलब्ध नहीं",
+  "lockExecutable": "निष्पादन फ़ाइल",
+  "lockCommandLine": "कमांड लाइन",
+  "lockUser": "उपयोगकर्ता / UID",
+  "lockParentPid": "मूल प्रक्रिया PID",
+  "lockStartedAt": "आरंभ समय",
+  "lockService": "सेवा",
+  "lockSession": "सत्र ID",
+  "lockApplicationType": "ऐप का प्रकार",
+  "lockIdentity": "निर्माण पहचान",
+  "lockEndRequested": "प्रक्रिया बंद करने का अनुरोध भेजा"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "जाँच की समय सीमा समाप्त हुई या फ़ाइल या प्रक्रिया बदल गई। दोबारा जाँचें।",
+  "fileLockUnsafeProcess": "प्रक्रिया सुरक्षा जाँच में विफल रही। स्वतः बंद करना रोका गया है।",
+  "fileLockDetailsUnavailable": "अनुमतियों या सिस्टम सीमाओं के कारण कुछ जानकारी उपलब्ध नहीं है।",
+  "fileLockInspectFailed": "फ़ाइल उपयोग नहीं जाँच सके। निदान लॉग देखें।",
+  "fileLockUnlockFailed": "प्रोग्राम बंद नहीं कर सके। दोबारा जाँचें और लॉग देखें।",
+  "fileLockLsofRequired": "इस सिस्टम पर फ़ाइल उपयोग जाँचने के लिए lsof स्थापित करें।",
+  "fileLockSnapshotWarning": "यह वर्तमान स्थिति है। अनुमतियाँ प्रक्रियाएँ छिपा सकती हैं; खाली सूची फ़ाइल मुक्त होने की गारंटी नहीं देती।",
+  "fileLockForceTerminateWarning": "Windows पर अनुमत प्रोग्राम बिना सहेजे बलपूर्वक बंद किए जाते हैं।",
+  "fileLockIncompleteInspection": "जाँच अधूरी है। स्वतः फ़ाइल मुक्त करना रोका गया है।",
+  "fileLockSingleFile": "केवल एक सामान्य फ़ाइल छोड़ें।",
+  "fileLockSigtermWarning": "सामान्य रूप से बंद करने का अनुरोध किया जाएगा। प्रोग्राम मना कर सकता है या फ़ाइल खुली रख सकता है।",
+  "fileLockStillOccupied": "फ़ाइल अभी भी उपयोग में है। बाकी प्रोग्राम और परिणाम देखें।"
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"पुनः आरंभ योग्य","lockYes":"हाँ","lockNo":"नहीं"});
+
 export default messages;

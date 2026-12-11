@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Grup ${index}`, keptCopy: "Koru", openItem: "Dosyayı aç", duplicateKeepRequired: "Her grupta en az bir dosya kalmalıdır.", duplicateTaskFailed: "Yinelenen taraması tamamlanamadı.", invalidDuplicateSource: "Geçerli bir kaynak seçin.", duplicateCancelled: "Yinelenen taraması iptal edildi.", duplicateSelectionChanged: "Seçili dosyalar değişti veya artık aynı değil. Yeniden tarayın.", noDuplicateSelection: "En az bir yinelenen kopya seçin.", duplicateDeleteFailed: "Dosyalar çöp kutusuna taşınamadı.", duplicatesDeleteComplete: "Temizleme tamamlandı", duplicatesDeleteCompleteDetail: "Seçili kopyalar çöp kutusuna taşındı.", duplicatesDeletedDetail: (count, size) => `${count} dosya taşındı · ${size} kazanıldı`, duplicatesDeletePartial: "Temizleme kısmen tamamlandı", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} dosya taşındı; ${failed} dosya taşınamadı.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Tanılama günlükleri",
+  "logLevel": "Günlük düzeyi",
+  "logAll": "Tüm düzeyler",
+  "logInfo": "Bilgi",
+  "logWarn": "Uyarılar",
+  "logError": "Hatalar",
+  "refreshLogs": "Günlükleri yenile",
+  "openLogDirectory": "Günlük klasörünü aç",
+  "logEmpty": "Eşleşen günlük yok",
+  "logStorageError": "Günlükler kaydedilemiyor:",
+  "logDropped": "Diske yazılmayan kayıtlar",
+  "diagnosticsUnavailable": "Tanılama günlükleri kullanılamıyor"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Dosya kullanımı",
+  "lockFilePlaceholder": "Bir dosya seçin veya bırakın",
+  "inspectLocks": "Kullanımı denetle",
+  "locksReady": "Denetlemeye hazır",
+  "locksInspecting": "Dosya kullanımı denetleniyor",
+  "locksFound": "Dosyayı kullanan programlar",
+  "locksNone": "Görünür kullanan program bulunamadı",
+  "locksFailed": "Dosya kullanım işlemi başarısız",
+  "unlockFile": "Dosyayı serbest bırak",
+  "unlockConfirmTitle": "Programlar sonlandırılsın mı?",
+  "unlockWarning": "Bu programları sonlandırmak kaydedilmemiş verileri kaybettirebilir ve diğer dosyaları etkileyebilir. Devam etmeden çalışmanızı kaydedin.",
+  "confirmUnlock": "Sonlandır ve serbest bırak",
+  "locksUnlocking": "Kapatma isteniyor",
+  "lockUnknown": "Kullanılamıyor",
+  "lockExecutable": "Çalıştırılabilir dosya",
+  "lockCommandLine": "Komut satırı",
+  "lockUser": "Kullanıcı / UID",
+  "lockParentPid": "Üst PID",
+  "lockStartedAt": "Başlama zamanı",
+  "lockService": "Hizmet",
+  "lockSession": "Oturum kimliği",
+  "lockApplicationType": "Uygulama türü",
+  "lockIdentity": "Oluşturma kimliği",
+  "lockEndRequested": "Sürecin sonlandırılması istendi"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Denetim süresi doldu veya dosya ya da süreç değişti. Yeniden denetleyin.",
+  "fileLockUnsafeProcess": "Güvenlik denetimleri başarısız. Otomatik sonlandırma devre dışı.",
+  "fileLockDetailsUnavailable": "İzinler veya sistem sınırları nedeniyle bazı bilgiler alınamıyor.",
+  "fileLockInspectFailed": "Dosya kullanımı denetlenemedi. Tanılama günlüklerine bakın.",
+  "fileLockUnlockFailed": "Program sonlandırılamadı. Yeniden denetleyip günlükleri inceleyin.",
+  "fileLockLsofRequired": "Bu sistemde dosya kullanımını denetlemek için lsof kurun.",
+  "fileLockSnapshotWarning": "Bu anlık bir görüntüdür. İzinler süreçleri gizleyebilir; boş liste dosyanın serbest olduğunu garanti etmez.",
+  "fileLockForceTerminateWarning": "Windows’ta izin verilen programlar kaydedilmeden zorla sonlandırılır.",
+  "fileLockIncompleteInspection": "Denetim eksik. Otomatik serbest bırakma devre dışı.",
+  "fileLockSingleFile": "Yalnızca bir normal dosya bırakın.",
+  "fileLockSigtermWarning": "Normal kapatma istenir. Program reddedebilir veya dosyayı açık tutabilir.",
+  "fileLockStillOccupied": "Dosya hâlâ kullanımda. Kalan programları ve sonuçları inceleyin."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Yeniden başlatılabilir","lockYes":"Evet","lockNo":"Hayır"});
+
 export default messages;

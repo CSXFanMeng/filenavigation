@@ -121,4 +121,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Grupo ${index}`, keptCopy: "Manter", openItem: "Abrir arquivo", duplicateKeepRequired: "Ao menos um arquivo deve permanecer em cada grupo.", duplicateTaskFailed: "Não foi possível concluir a análise.", invalidDuplicateSource: "Escolha uma origem válida.", duplicateCancelled: "A análise foi cancelada.", duplicateSelectionChanged: "Os arquivos selecionados mudaram ou não são mais idênticos. Analise novamente.", noDuplicateSelection: "Selecione ao menos uma cópia.", duplicateDeleteFailed: "Não foi possível mover os arquivos para a lixeira.", duplicatesDeleteComplete: "Limpeza concluída", duplicatesDeleteCompleteDetail: "As cópias selecionadas foram movidas para a lixeira.", duplicatesDeletedDetail: (count, size) => `${count} arquivos movidos · ${size} recuperados`, duplicatesDeletePartial: "Limpeza parcial", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} arquivos movidos; ${failed} não puderam ser movidos.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Logs de diagnóstico",
+  "logLevel": "Nível do log",
+  "logAll": "Todos os níveis",
+  "logInfo": "Informações",
+  "logWarn": "Avisos",
+  "logError": "Erros",
+  "refreshLogs": "Atualizar logs",
+  "openLogDirectory": "Abrir pasta de logs",
+  "logEmpty": "Nenhum log correspondente",
+  "logStorageError": "Não foi possível salvar os logs:",
+  "logDropped": "Entradas não gravadas no disco",
+  "diagnosticsUnavailable": "Logs de diagnóstico indisponíveis"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Arquivos em uso",
+  "lockFilePlaceholder": "Escolha ou solte um arquivo",
+  "inspectLocks": "Verificar uso",
+  "locksReady": "Pronto para verificar",
+  "locksInspecting": "Verificando uso do arquivo",
+  "locksFound": "Programas usando o arquivo",
+  "locksNone": "Nenhum programa em uso visível",
+  "locksFailed": "Falha na operação de desbloqueio",
+  "unlockFile": "Liberar arquivo",
+  "unlockConfirmTitle": "Encerrar os programas?",
+  "unlockWarning": "Encerrar estes programas pode perder dados não salvos e afetar outros arquivos. Salve seu trabalho antes de continuar.",
+  "confirmUnlock": "Encerrar e liberar",
+  "locksUnlocking": "Solicitando encerramento",
+  "lockUnknown": "Indisponível",
+  "lockExecutable": "Executável",
+  "lockCommandLine": "Linha de comando",
+  "lockUser": "Usuário / UID",
+  "lockParentPid": "PID do pai",
+  "lockStartedAt": "Iniciado em",
+  "lockService": "Serviço",
+  "lockSession": "ID da sessão",
+  "lockApplicationType": "Tipo de aplicativo",
+  "lockIdentity": "Identidade de criação",
+  "lockEndRequested": "Encerramento do processo solicitado"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "A verificação expirou ou o arquivo ou processo mudou. Verifique novamente.",
+  "fileLockUnsafeProcess": "O processo não passou nas verificações de segurança. Encerramento automático desativado.",
+  "fileLockDetailsUnavailable": "Alguns dados estão indisponíveis por permissões ou limites do sistema.",
+  "fileLockInspectFailed": "Não foi possível verificar o uso. Consulte os logs de diagnóstico.",
+  "fileLockUnlockFailed": "Não foi possível encerrar o programa. Verifique novamente e consulte os logs.",
+  "fileLockLsofRequired": "Instale lsof para verificar o uso de arquivos neste sistema.",
+  "fileLockSnapshotWarning": "É um retrato do momento. Permissões podem ocultar processos; uma lista vazia não garante liberação.",
+  "fileLockForceTerminateWarning": "No Windows, os programas permitidos são encerrados à força sem salvar.",
+  "fileLockIncompleteInspection": "Verificação incompleta. Liberação automática desativada.",
+  "fileLockSingleFile": "Solte exatamente um arquivo comum.",
+  "fileLockSigtermWarning": "O encerramento normal é solicitado. O programa pode recusar ou manter o arquivo aberto.",
+  "fileLockStillOccupied": "O arquivo continua em uso. Confira os programas e resultados restantes."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Reiniciável","lockYes":"Sim","lockNo":"Não"});
+
 export default messages;

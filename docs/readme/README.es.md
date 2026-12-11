@@ -6,6 +6,8 @@ FileNavigation es una aplicación de escritorio creada con Rust y Tauri para enc
 
 ## Funciones
 
+- Registros locales rotativos INFO/WARN/ERROR con códigos de origen, trazas y visor en ajustes ([DIAGNOSTICS.md](../DIAGNOSTICS.md))
+- Inspección de archivos en uso con información detallada y liberación tras confirmar y verificar la identidad
 - Búsqueda local de archivos y carpetas
 - Arrastra una carpeta local a la ventana para buscar de inmediato con las reglas actuales
 - Verificación local SHA-256/SHA-512 de archivos, carpetas completas y resultados filtrados, con huella global comparable

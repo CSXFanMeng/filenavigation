@@ -1259,6 +1259,34 @@ button.is-busy svg {
   margin-bottom: 18px;
 }
 
+.diagnostic-toolbar { display: flex; gap: 8px; align-items: center; }
+.diagnostic-toolbar .control-shell { flex: 1; min-width: 0; }
+.diagnostic-directory { display: block; margin: 12px 0 8px; overflow-wrap: anywhere; color: var(--ink-soft); font-size: 11px; }
+.diagnostic-status { color: var(--amber); font-size: 12px; overflow-wrap: anywhere; }
+.diagnostic-list { height: min(340px, 42vh); min-height: 100px; margin-top: 10px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; scrollbar-color: var(--scroll-thumb) transparent; }
+.diagnostic-entry { border-bottom: 1px solid var(--row-border); color: var(--ink); }
+.diagnostic-entry summary { display: grid; grid-template-columns: minmax(45px, auto) auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 9px; cursor: pointer; font-size: 11px; }
+.diagnostic-entry summary:hover { background: var(--row-hover); }
+.diagnostic-entry code { overflow-wrap: anywhere; color: var(--code-ink); }
+.diagnostic-entry time { color: var(--ink-soft); white-space: nowrap; }
+.diagnostic-level { color: var(--blue); overflow-wrap: anywhere; }
+.diagnostic-warn .diagnostic-level { color: var(--amber); }
+.diagnostic-error .diagnostic-level { color: var(--danger); }
+.diagnostic-entry pre { margin: 0; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); color: var(--code-ink); font-size: 11px; line-height: 1.5; }
+.diagnostic-empty { padding: 18px; color: var(--ink-soft); font-size: 12px; }
+.diagnostic-entry pre, .diagnostic-entry code, .diagnostic-directory, .unlock-confirm-processes { direction: ltr; text-align: left; unicode-bidi: isolate; }
+.locks-tool-view { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.lock-detail { padding: 8px 20px; color: var(--ink-soft); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 110px; overflow: auto; }
+.lock-process-list { min-height: 0; overflow: auto; padding: 0 20px 20px; scrollbar-color: var(--scroll-thumb) transparent; }
+.lock-process { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.lock-process h3 { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.lock-process dl { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 6px 12px; margin: 12px 0 0; font-size: 12px; }
+.lock-process dt { color: var(--ink-soft); overflow-wrap: anywhere; }
+.lock-process dd { margin: 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.lock-process .lock-blocked { margin-top: 8px; color: var(--amber); font-size: 12px; overflow-wrap: anywhere; }
+.unlock-confirm-processes { max-height: 200px; margin-top: 16px; padding: 10px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); color: var(--code-ink); font-size: 12px; }
+#unlock-confirm-warning { white-space: pre-line; }
+
 .settings-section-heading h3 {
   color: var(--ink);
   font-size: 15px;
@@ -2369,7 +2397,7 @@ button.is-busy svg {
   }
 
   .tool-switch {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding-bottom: 8px;
   }
 

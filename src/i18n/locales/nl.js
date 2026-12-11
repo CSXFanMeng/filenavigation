@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `Groep ${index}`, keptCopy: "Behouden", openItem: "Bestand openen", duplicateKeepRequired: "In elke groep moet minstens één bestand blijven.", duplicateTaskFailed: "De duplicatenscan kon niet worden voltooid.", invalidDuplicateSource: "Kies een geldige bron.", duplicateCancelled: "De duplicatenscan is geannuleerd.", duplicateSelectionChanged: "De geselecteerde bestanden zijn gewijzigd of niet meer identiek. Scan opnieuw.", noDuplicateSelection: "Selecteer minstens één kopie.", duplicateDeleteFailed: "De bestanden konden niet naar de prullenbak.", duplicatesDeleteComplete: "Opschonen voltooid", duplicatesDeleteCompleteDetail: "De geselecteerde kopieën zijn naar de prullenbak verplaatst.", duplicatesDeletedDetail: (count, size) => `${count} bestanden verplaatst · ${size} vrijgemaakt`, duplicatesDeletePartial: "Opschonen deels voltooid", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} bestanden verplaatst; ${failed} konden niet worden verplaatst.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Diagnoselogboeken",
+  "logLevel": "Logniveau",
+  "logAll": "Alle niveaus",
+  "logInfo": "Informatie",
+  "logWarn": "Waarschuwingen",
+  "logError": "Fouten",
+  "refreshLogs": "Logboeken vernieuwen",
+  "openLogDirectory": "Logmap openen",
+  "logEmpty": "Geen overeenkomende logregels",
+  "logStorageError": "Logboeken opslaan mislukt:",
+  "logDropped": "Niet naar schijf geschreven regels",
+  "diagnosticsUnavailable": "Diagnoselogboeken niet beschikbaar"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Bestandsbezetting",
+  "lockFilePlaceholder": "Kies of sleep één bestand",
+  "inspectLocks": "Bezetting controleren",
+  "locksReady": "Gereed voor controle",
+  "locksInspecting": "Bestandsbezetting controleren",
+  "locksFound": "Programma’s die het bestand gebruiken",
+  "locksNone": "Geen zichtbare programma’s gevonden",
+  "locksFailed": "Bestandsbewerking mislukt",
+  "unlockFile": "Bestand vrijgeven",
+  "unlockConfirmTitle": "Programma’s beëindigen?",
+  "unlockWarning": "Hierdoor kan niet-opgeslagen werk verloren gaan en kunnen andere bestanden worden beïnvloed. Sla uw werk eerst op.",
+  "confirmUnlock": "Beëindigen en vrijgeven",
+  "locksUnlocking": "Afsluiten aanvragen",
+  "lockUnknown": "Niet beschikbaar",
+  "lockExecutable": "Programmabestand",
+  "lockCommandLine": "Opdrachtregel",
+  "lockUser": "Gebruiker / UID",
+  "lockParentPid": "Bovenliggende PID",
+  "lockStartedAt": "Starttijd",
+  "lockService": "Service",
+  "lockSession": "Sessie-ID",
+  "lockApplicationType": "Toepassingstype",
+  "lockIdentity": "Aanmaakidentiteit",
+  "lockEndRequested": "Procesbeëindiging aangevraagd"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "De controle is verlopen of het bestand of proces is gewijzigd. Controleer opnieuw.",
+  "fileLockUnsafeProcess": "Veiligheidscontrole mislukt. Automatisch afsluiten is geblokkeerd.",
+  "fileLockDetailsUnavailable": "Sommige gegevens ontbreken door rechten of systeembeperkingen.",
+  "fileLockInspectFailed": "Bezetting controleren mislukt. Bekijk de diagnoselogboeken.",
+  "fileLockUnlockFailed": "Programma beëindigen mislukt. Controleer opnieuw en bekijk de logboeken.",
+  "fileLockLsofRequired": "Installeer lsof om bestandsbezetting te controleren.",
+  "fileLockSnapshotWarning": "Dit is een momentopname. Rechten kunnen processen verbergen; een lege lijst garandeert geen vrijgave.",
+  "fileLockForceTerminateWarning": "Op Windows worden toegestane programma’s geforceerd beëindigd zonder op te slaan.",
+  "fileLockIncompleteInspection": "Controle onvolledig. Automatische vrijgave is geblokkeerd.",
+  "fileLockSingleFile": "Sleep precies één normaal bestand.",
+  "fileLockSigtermWarning": "Normaal afsluiten wordt aangevraagd. Programma’s kunnen weigeren of het bestand openhouden.",
+  "fileLockStillOccupied": "Het bestand is nog in gebruik. Bekijk de resterende programma’s en resultaten."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Herstartbaar","lockYes":"Ja","lockNo":"Nee"});
+
 export default messages;

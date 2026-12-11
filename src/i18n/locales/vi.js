@@ -120,4 +120,81 @@ const messages = {
     duplicateGroupTitle: (index) => `Nhóm ${index}`, keptCopy: "Giữ lại", openItem: "Mở tệp", duplicateKeepRequired: "Mỗi nhóm phải giữ lại ít nhất một tệp.", duplicateTaskFailed: "Không thể hoàn tất quét tệp trùng.", invalidDuplicateSource: "Chọn nguồn quét hợp lệ.", duplicateCancelled: "Đã hủy quét tệp trùng.", duplicateSelectionChanged: "Tệp đã chọn đã thay đổi hoặc không còn giống nhau. Hãy quét lại.", noDuplicateSelection: "Chọn ít nhất một bản sao.", duplicateDeleteFailed: "Không thể chuyển tệp vào thùng rác.", duplicatesDeleteComplete: "Dọn dẹp hoàn tất", duplicatesDeleteCompleteDetail: "Đã chuyển các bản sao đã chọn vào thùng rác.", duplicatesDeletedDetail: (count, size) => `Đã chuyển ${count} tệp · thu hồi ${size}`, duplicatesDeletePartial: "Dọn dẹp một phần", duplicatesDeletePartialDetail: (deleted, failed) => `Đã chuyển ${deleted} tệp; không thể chuyển ${failed} tệp.`
 };
 
+Object.assign(messages, {
+  "diagnosticsTitle": "Nhật ký chẩn đoán",
+  "logLevel": "Mức nhật ký",
+  "logAll": "Tất cả các mức",
+  "logInfo": "Thông tin",
+  "logWarn": "Cảnh báo",
+  "logError": "Lỗi",
+  "refreshLogs": "Làm mới nhật ký",
+  "openLogDirectory": "Mở thư mục nhật ký",
+  "logEmpty": "Không có nhật ký phù hợp",
+  "logStorageError": "Không thể lưu nhật ký:",
+  "logDropped": "Mục chưa ghi vào đĩa",
+  "diagnosticsUnavailable": "Nhật ký chẩn đoán không khả dụng"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Tệp đang dùng",
+  "lockFilePlaceholder": "Chọn hoặc thả một tệp",
+  "inspectLocks": "Kiểm tra sử dụng",
+  "locksReady": "Sẵn sàng kiểm tra",
+  "locksInspecting": "Đang kiểm tra tệp",
+  "locksFound": "Chương trình đang dùng tệp",
+  "locksNone": "Không thấy chương trình đang dùng",
+  "locksFailed": "Thao tác tệp thất bại",
+  "unlockFile": "Giải phóng tệp",
+  "unlockConfirmTitle": "Kết thúc các chương trình?",
+  "unlockWarning": "Kết thúc các chương trình này có thể mất dữ liệu chưa lưu và ảnh hưởng đến tệp khác. Hãy lưu công việc trước khi tiếp tục.",
+  "confirmUnlock": "Kết thúc và giải phóng",
+  "locksUnlocking": "Đang yêu cầu kết thúc",
+  "lockUnknown": "Không khả dụng",
+  "lockExecutable": "Tệp thực thi",
+  "lockCommandLine": "Dòng lệnh",
+  "lockUser": "Người dùng / UID",
+  "lockParentPid": "PID cha",
+  "lockStartedAt": "Thời gian bắt đầu",
+  "lockService": "Dịch vụ",
+  "lockSession": "ID phiên",
+  "lockApplicationType": "Loại ứng dụng",
+  "lockIdentity": "Định danh khởi tạo",
+  "lockEndRequested": "Đã yêu cầu kết thúc tiến trình"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Kiểm tra đã hết hạn hoặc tệp hay tiến trình đã thay đổi. Hãy kiểm tra lại.",
+  "fileLockUnsafeProcess": "Tiến trình không qua kiểm tra an toàn. Không cho tự động kết thúc.",
+  "fileLockDetailsUnavailable": "Một số thông tin không khả dụng do quyền hoặc giới hạn hệ thống.",
+  "fileLockInspectFailed": "Không thể kiểm tra tệp. Xem nhật ký chẩn đoán.",
+  "fileLockUnlockFailed": "Không thể kết thúc chương trình. Kiểm tra lại và xem nhật ký.",
+  "fileLockLsofRequired": "Cài lsof để kiểm tra tệp đang dùng trên hệ thống này.",
+  "fileLockSnapshotWarning": "Đây là ảnh chụp trạng thái. Quyền có thể ẩn tiến trình; danh sách trống không bảo đảm tệp đã được giải phóng.",
+  "fileLockForceTerminateWarning": "Trên Windows, chương trình được phép sẽ bị buộc kết thúc mà không lưu.",
+  "fileLockIncompleteInspection": "Kiểm tra chưa đầy đủ. Tự động giải phóng bị vô hiệu hóa.",
+  "fileLockSingleFile": "Chỉ thả đúng một tệp thông thường.",
+  "fileLockSigtermWarning": "Yêu cầu thoát bình thường. Chương trình có thể từ chối hoặc giữ tệp mở.",
+  "fileLockStillOccupied": "Tệp vẫn đang được dùng. Xem chương trình còn lại và kết quả."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Có thể khởi động lại","lockYes":"Có","lockNo":"Không"});
+
 export default messages;

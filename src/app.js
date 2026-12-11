@@ -1,4 +1,4 @@
-import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { Channel, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -34,6 +34,8 @@ import {
   Languages,
   Layers3,
   ListChecks,
+  LockKeyholeOpen,
+  ScrollText,
   Maximize2,
   Minus,
   Moon,
@@ -57,6 +59,9 @@ import {
 } from "lucide";
 import { languageOptions, resolveLanguage as resolveLocaleLanguage, translateForLanguage } from "./i18n/index.js";
 import { createDirectoryDropHandler } from "./directory-drop.js";
+import { invoke, report, errorDetails, initializeDiagnostics, initializeLogViewer } from "./diagnostics.js";
+import { searchFingerprint, mergeSearchProgress } from "./search-progress.js";
+import { initializeFileLocks } from "./file-locks.js";
 import {
   autoSelectDuplicatePaths,
   buildDuplicateDeleteGroups,
@@ -99,6 +104,8 @@ const uiIcons = {
   Languages,
   Layers3,
   ListChecks,
+  LockKeyholeOpen,
+  ScrollText,
   Maximize2,
   Minus,
   Moon,
@@ -222,6 +229,8 @@ const appWindow = isTauri() ? getCurrentWindow() : null;
 let debounceTimer = 0;
 let activeSearchId = "";
 let isSearching = false;
+let activeSearchFingerprint = "";
+let searchClock = 0;
 let renderToken = 0;
 let integrityRenderToken = 0;
 let activeTool = "search";
@@ -243,6 +252,7 @@ let currentLanguage = resolveLanguage(localStorage.getItem("filenavigation.langu
 let lastResults = [];
 let lastResultTree = [];
 let lastVisibleResults = [];
+let lastViewFingerprint = "";
 const collapsedPaths = new Set();
 let lastStats = { files: 0, dirs: 0, filesMatched: 0, dirsMatched: 0, skipped: 0, elapsedMs: 0 };
 let lastStatusKey = "waiting";
@@ -261,6 +271,9 @@ initLanguageSelect();
 applyTheme(currentTheme, false);
 applyTranslations();
 initializeIcons();
+initializeDiagnostics();
+const refreshLogs = initializeLogViewer(translate);
+const fileLocks = initializeFileLocks({ translate, openDialog, closeDialog });
 updateIntegritySource();
 renderIntegrity();
 updateDuplicateSource();
@@ -279,7 +292,10 @@ elements.openUpdates.addEventListener("click", () => {
     checkForUpdates();
   }
 });
-elements.openSettings.addEventListener("click", () => openDialog(elements.settingsDialog, elements.openSettings));
+elements.openSettings.addEventListener("click", () => {
+  openDialog(elements.settingsDialog, elements.openSettings);
+  void refreshLogs();
+});
 
 elements.toolButtons.forEach((button, index) => {
   button.addEventListener("click", () => setActiveTool(button.dataset.toolTarget));
@@ -407,6 +423,7 @@ elements.language.addEventListener("change", () => {
   }
   renderIntegrity();
   renderDuplicates();
+  fileLocks.render();
 });
 
 elements.search.addEventListener("click", () => runSearch());
@@ -476,7 +493,7 @@ function applyTheme(value, persist = true) {
 }
 
 function setActiveTool(target) {
-  if (!["search", "integrity", "duplicates"].includes(target)) {
+  if (!["search", "integrity", "duplicates", "locks"].includes(target)) {
     return;
   }
 
@@ -526,6 +543,7 @@ function updateDuplicateSource() {
 }
 
 function activateSettingsSection(target, focus = false) {
+  if (target === "diagnostics") window.setTimeout(() => refreshLogs(), 0);
   elements.settingsNavItems.forEach((item) => {
     const selected = item.dataset.settingsTarget === target;
     item.classList.toggle("is-active", selected);
@@ -634,7 +652,13 @@ async function initializeDirectoryDrop() {
     }
   });
   const unlisten = await appWindow.onDragDropEvent((event) => {
-    void handleDrop(event.payload);
+    if (activeTool === "locks") {
+      const payload = event.payload;
+      frame.classList.toggle("is-directory-drag", payload.type === "enter" || payload.type === "over");
+      if (payload.type === "drop") void fileLocks.handleDrop(payload.paths || []);
+    } else {
+      void handleDrop(event.payload);
+    }
   });
   window.addEventListener("pagehide", unlisten, { once: true });
   for (const eventName of ["dragover", "drop"]) {
@@ -649,14 +673,15 @@ async function initializeProgressListener() {
       return;
     }
 
+    const stats = mergeSearchProgress(lastStats, progress);
+    if (!stats) {
+      report("warn", "search.stale_progress", { search_id: activeSearchId, progress, previous: lastStats });
+      return;
+    }
     setStatus(
       "searching",
-      progress.files_scanned,
-      progress.directories_scanned,
-      progress.elapsed_ms,
-      progress.files_matched,
-      progress.directories_matched,
-      progress.skipped_entries
+      stats.files, stats.dirs, stats.elapsedMs,
+      stats.filesMatched, stats.dirsMatched, stats.skipped
     );
     elements.progressDetail.textContent = translate(
       "scanningProgress",
@@ -709,11 +734,6 @@ function scheduleSearch() {
     return;
   }
   window.clearTimeout(debounceTimer);
-  if (activeSearchId && isSearching) {
-    const previousId = activeSearchId;
-    activeSearchId = null;
-    void invoke("cancel_search", { searchId: previousId }).catch(console.error);
-  }
   debounceTimer = window.setTimeout(() => runSearch(), 280);
 }
 
@@ -729,6 +749,8 @@ async function runSearch() {
   const query = elements.query.value.trim();
 
   if (!root) {
+    if (activeSearchId && isSearching) void invoke("cancel_search", { searchId: activeSearchId }).catch(console.error);
+    window.clearInterval(searchClock);
     activeSearchId = null;
     isSearching = false;
     elements.search.disabled = false;
@@ -743,9 +765,37 @@ async function runSearch() {
     return;
   }
 
+  const request = { root, query, case_sensitive: elements.caseSensitive.checked,
+    use_regex: elements.useRegex.checked, include_hidden: elements.includeHidden.checked };
+  const fingerprint = searchFingerprint(request);
+  if (isSearching && fingerprint === activeSearchFingerprint) {
+    report("info", "search.duplicate_start_ignored", { search_id: activeSearchId });
+    return;
+  }
   const searchId = createSearchId();
+  report("info", "search.requested", { search_id: searchId, previous_search_id: isSearching ? activeSearchId : null,
+    root, query_length: query.length, case_sensitive: request.case_sensitive, regex: request.use_regex, include_hidden: request.include_hidden });
+  activeSearchFingerprint = fingerprint;
   activeSearchId = searchId;
   isSearching = true;
+  renderToken += 1;
+  lastResults = [];
+  lastResultTree = [];
+  lastVisibleResults = [];
+  setStatus("searching", 0, 0, 0);
+  window.clearInterval(searchClock);
+  const started = performance.now();
+  let lastDiagnostic = started;
+  searchClock = window.setInterval(() => {
+    if (searchId !== activeSearchId || !isSearching) return;
+    lastStats.elapsedMs = Math.max(lastStats.elapsedMs, Math.floor(performance.now() - started));
+    elements.statMs.textContent = `${formatNumber(lastStats.elapsedMs)} ms`;
+    if (performance.now() - lastDiagnostic >= 10000) {
+      report("info", "search.ui_progress", { search_id: searchId, ...lastStats,
+        visibility: document.visibilityState, heap_bytes: performance.memory?.usedJSHeapSize });
+      lastDiagnostic = performance.now();
+    }
+  }, 250);
   elements.search.disabled = true;
   elements.cancelSearch.disabled = false;
   elements.title.textContent = translate("searching");
@@ -757,11 +807,7 @@ async function runSearch() {
     const response = await invoke("search_files", {
       request: {
         search_id: searchId,
-        root,
-        query,
-        case_sensitive: elements.caseSensitive.checked,
-        use_regex: elements.useRegex.checked,
-        include_hidden: elements.includeHidden.checked
+        ...request
       }
     });
 
@@ -777,7 +823,7 @@ async function runSearch() {
       response.cancelled ? "searchCancelled" : "found",
       response.stats.files_scanned,
       response.stats.directories_scanned,
-      response.stats.elapsed_ms,
+      Math.max(lastStats.elapsedMs, response.stats.elapsed_ms),
       response.stats.files_matched,
       response.stats.directories_matched,
       response.stats.skipped_entries
@@ -792,17 +838,20 @@ async function runSearch() {
       applyResultView();
     }
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-001", ...errorDetails(error) });
     if (searchId === activeSearchId) {
       lastResults = [];
       lastResultTree = [];
       lastVisibleResults = [];
       collapsedPaths.clear();
-      setStatus("searchFailed", 0, 0, 0);
+      setStatus("searchFailed", lastStats.files, lastStats.dirs, Math.max(lastStats.elapsedMs, Math.floor(performance.now() - started)),
+        lastStats.filesMatched, lastStats.dirsMatched, lastStats.skipped);
       elements.progressDetail.textContent = mapError(error);
       renderEmpty("cannotComplete", mapError(error));
     }
   } finally {
     if (searchId === activeSearchId) {
+      window.clearInterval(searchClock);
       isSearching = false;
       elements.search.disabled = false;
       elements.cancelSearch.disabled = true;
@@ -815,6 +864,7 @@ function createSearchId() {
 }
 
 async function cancelActiveSearch() {
+  window.clearTimeout(debounceTimer);
   if (!activeSearchId || !isSearching) {
     return;
   }
@@ -893,6 +943,7 @@ async function runIntegrityCheck() {
     };
     lastIntegrityStatus = response.cancelled ? "integrityCancelled" : "integrityComplete";
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-002", ...errorDetails(error) });
     if (operationId === activeIntegrityId) {
       lastIntegrityResult = null;
       lastIntegrityStatus = "integrityFailed";
@@ -1046,8 +1097,11 @@ async function copyIntegrityFingerprint() {
 
   try {
     await navigator.clipboard.writeText(value);
+    report("info", "integrity.fingerprint_copied", { algorithm: lastIntegrityResult.algorithm });
     elements.integrityCopyFeedback.textContent = translate("fingerprintCopied");
-  } catch {
+  } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-003", ...errorDetails(error) });
+    report("error", "integrity.copy_failed", { code: "FN-UI-INTEGRITY-COPY", ...errorDetails(error) });
     elements.integrityCopyFeedback.textContent = translate("copyFailed");
   }
 }
@@ -1118,6 +1172,7 @@ async function runDuplicateScan() {
       ? "duplicatesCancelled"
       : response.groups.length > 0 ? "duplicatesComplete" : "duplicatesNoMatches";
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-004", ...errorDetails(error) });
     if (operationId === activeDuplicateId) {
       lastDuplicateStatus = String(error) === "duplicateCancelled" ? "duplicatesCancelled" : "duplicatesFailed";
       lastDuplicateError = mapError(error);
@@ -1328,6 +1383,7 @@ async function deleteSelectedDuplicates() {
   try {
     groups = buildDuplicateDeleteGroups(lastDuplicateResult.groups, selectedDuplicatePaths);
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-005", ...errorDetails(error) });
     lastDuplicateError = mapError(error.message);
     closeDialog(elements.duplicatesConfirmDialog);
     renderDuplicates();
@@ -1359,6 +1415,7 @@ async function deleteSelectedDuplicates() {
       ? translate("duplicatesDeletePartialDetail", formatNumber(deleted.size), formatNumber(failed.length))
       : translate("duplicatesDeletedDetail", formatNumber(deleted.size), formatBytes(response.reclaimed_bytes || 0));
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-006", ...errorDetails(error) });
     lastDuplicateStatus = "duplicatesFailed";
     lastDuplicateError = mapError(error);
   } finally {
@@ -1379,6 +1436,7 @@ async function checkForUpdates() {
     lastUpdate = await invoke("check_for_updates", { language: currentLanguage });
     lastUpdateStatus = lastUpdate.has_update ? "updateAvailable" : "upToDate";
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-007", ...errorDetails(error) });
     lastUpdate = null;
     lastUpdateStatus = "updateCheckFailed";
     lastUpdateError = mapError(error);
@@ -1421,6 +1479,7 @@ async function installAvailableUpdate() {
     setUpdateInstallStatus("restartingUpdate", 100);
     await relaunch();
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-008", ...errorDetails(error) });
     updateInstallError = mapError(error);
     setUpdateInstallStatus("automaticUpdateFailed", updateDownloadPercent, updateInstallError);
   } finally {
@@ -1490,6 +1549,12 @@ function applyResultView() {
   lastVisibleResults = sortResultTree(filterResultTree(lastResultTree, query, type), sort, currentLanguage);
   const visibleCount = countVisibleResults(lastVisibleResults);
   const totalCount = lastResults.length;
+  const viewFingerprint = JSON.stringify([query, type, sort, visibleCount, totalCount, currentLanguage]);
+  if (viewFingerprint !== lastViewFingerprint) {
+    report("info", "results.view_changed", { filter_length: query.length, type, sort,
+      visible_count: visibleCount, total_count: totalCount, language: currentLanguage });
+    lastViewFingerprint = viewFingerprint;
+  }
 
   if (lastResults.length > 0) {
     elements.progressDetail.textContent = translate(
@@ -1557,6 +1622,7 @@ function createResultRow(result) {
       })
     );
     treeControl.addEventListener("click", () => {
+      report("info", "results.folder_toggled", { path: result.path, expanded: result.collapsed });
       if (result.collapsed) {
         collapsedPaths.delete(result.relative_path);
       } else {
@@ -1684,6 +1750,7 @@ async function openReleasePage() {
   try {
     await invoke("open_path", { path: lastUpdate.release_url });
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-009", ...errorDetails(error) });
     elements.updateStatus.textContent = `${translate("openFailed")}: ${mapError(error)}`;
   }
 }
@@ -1692,6 +1759,7 @@ async function openPath(path) {
   try {
     await invoke("open_path", { path });
   } catch (error) {
+    report("error", "operation.failed", { code: "FN-UI-APP-010", ...errorDetails(error) });
     elements.title.textContent = `${translate("openFailed")}: ${mapError(error)}`;
   }
 }

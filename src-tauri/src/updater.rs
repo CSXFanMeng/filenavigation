@@ -1,4 +1,6 @@
+use super::diagnostics::{self, Level, Operation};
 use serde::Serialize;
+use serde_json::json;
 use std::{
     future::Future,
     sync::{
@@ -79,6 +81,7 @@ where
                     previous = current;
                     last_progress = Instant::now();
                 } else if last_progress.elapsed() >= idle {
+                    diagnostics::record(Level::Error, "update.download_stalled", json!({"idle_seconds":idle.as_secs()}));
                     return Err("Download stalled: no data received".to_string());
                 }
             }
@@ -93,9 +96,17 @@ where
 {
     let mut errors = Vec::new();
     for url in urls {
+        diagnostics::record(Level::Info, "update.download_attempt", json!({"url":url}));
         match download(url.clone()).await {
             Ok(result) => return Ok(result),
-            Err(error) => errors.push(format!("{url}: {error}")),
+            Err(error) => {
+                diagnostics::record(
+                    Level::Warn,
+                    "update.download_fallback",
+                    json!({"url":url,"error":error}),
+                );
+                errors.push(format!("{url}: {error}"));
+            }
         }
     }
     Err(errors.join("; "))
@@ -108,10 +119,26 @@ pub async fn install_update(
     expected_version: String,
     on_event: Channel<DownloadEvent>,
 ) -> Result<(), String> {
+    let mut operation = Operation::start(
+        "update.install",
+        json!({"expected_version":expected_version}),
+    );
+    let result = install_update_inner(app, state, expected_version, on_event).await;
+    operation.finish(&result);
+    diagnostics::flush();
+    result
+}
+
+async fn install_update_inner(
+    app: AppHandle,
+    state: State<'_, InstallState>,
+    expected_version: String,
+    on_event: Channel<DownloadEvent>,
+) -> Result<(), String> {
     state
         .0
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Relaxed)
-        .map_err(|_| "updaterUnavailable".to_string())?;
+        .map_err(|error| diagnostics::failure("updaterUnavailable", error))?;
     let _guard = InstallGuard(&state.0);
     let mut selected = None;
     let mut check_errors = Vec::new();
@@ -140,7 +167,14 @@ pub async fn install_update(
                 }
             }
             Ok(_) => continue,
-            Err(error) => check_errors.push(format!("{endpoint}: {error}")),
+            Err(error) => {
+                diagnostics::record(
+                    Level::Warn,
+                    "update.manifest_fallback",
+                    json!({"endpoint":endpoint,"error":format!("{error:?}")}),
+                );
+                check_errors.push(format!("{endpoint}: {error}"));
+            }
         }
     }
     let update = selected.ok_or_else(|| {
@@ -196,7 +230,20 @@ pub async fn install_update(
     })
     .await?;
     let _ = on_event.send(DownloadEvent::Finished);
-    candidate.install(bytes).map_err(|error| error.to_string())
+    diagnostics::record(
+        Level::Info,
+        "update.signature_verified_installing",
+        json!({"version":candidate.version,"bytes":bytes.len()}),
+    );
+    diagnostics::flush();
+    candidate.install(bytes).map_err(|error| {
+        diagnostics::record(
+            Level::Error,
+            "update.native_install_failed",
+            json!({"error":format!("{error:?}")}),
+        );
+        error.to_string()
+    })
 }
 
 #[cfg(test)]

@@ -125,4 +125,82 @@ const messages = {
     duplicatesDeleteComplete: "Bereinigung abgeschlossen", duplicatesDeleteCompleteDetail: "Die ausgewählten Kopien wurden in den Papierkorb verschoben.", duplicatesDeletedDetail: (count, size) => `${count} Dateien verschoben · ${size} freigegeben`, duplicatesDeletePartial: "Bereinigung teilweise abgeschlossen", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} Dateien verschoben; ${failed} konnten nicht verschoben werden.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Diagnoseprotokolle",
+  "logLevel": "Protokollstufe",
+  "logAll": "Alle Stufen",
+  "logInfo": "Informationen",
+  "logWarn": "Warnungen",
+  "logError": "Fehler",
+  "refreshLogs": "Protokolle aktualisieren",
+  "openLogDirectory": "Protokollordner öffnen",
+  "logEmpty": "Keine passenden Einträge",
+  "logStorageError": "Protokolle können nicht gespeichert werden:",
+  "logDropped": "Nicht auf Datenträger geschriebene Einträge",
+  "diagnosticsUnavailable": "Diagnoseprotokolle nicht verfügbar"
+});
+
+Object.assign(messages, {
+  "toolLocks": "Dateibelegung",
+  "lockFilePlaceholder": "Eine Datei wählen oder ablegen",
+  "inspectLocks": "Belegung prüfen",
+  "locksReady": "Bereit zur Prüfung",
+  "locksInspecting": "Dateibelegung wird geprüft",
+  "locksFound": "Belegende Programme",
+  "locksNone": "Keine sichtbaren belegenden Programme",
+  "locksFailed": "Dateibelegung konnte nicht bearbeitet werden",
+  "unlockFile": "Datei freigeben",
+  "unlockConfirmTitle": "Belegende Programme beenden?",
+  "unlockWarning": "Das Beenden kann ungespeicherte Daten verlieren und andere Dateien betreffen. Speichern Sie Ihre Arbeit vor dem Fortfahren.",
+  "confirmUnlock": "Beenden und freigeben",
+  "locksUnlocking": "Beenden wird angefordert",
+  "lockUnknown": "Nicht verfügbar",
+  "lockExecutable": "Programmdatei",
+  "lockCommandLine": "Befehlszeile",
+  "lockUser": "Benutzer / UID",
+  "lockParentPid": "Übergeordnete PID",
+  "lockStartedAt": "Startzeit",
+  "lockService": "Dienst",
+  "lockSession": "Sitzungs-ID",
+  "lockApplicationType": "Anwendungstyp",
+  "lockIdentity": "Erstellungsidentität",
+  "lockEndRequested": "Prozessbeendigung angefordert"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "Die Prüfung ist abgelaufen oder Datei bzw. Prozess wurde geändert. Erneut prüfen.",
+  "fileLockUnsafeProcess": "Die Sicherheitsprüfung ist fehlgeschlagen. Automatisches Beenden ist gesperrt.",
+  "fileLockDetailsUnavailable": "Einige Prozessdaten fehlen wegen Berechtigungen oder Systembeschränkungen.",
+  "fileLockInspectFailed": "Dateibelegung konnte nicht geprüft werden. Details stehen im Diagnoseprotokoll.",
+  "fileLockUnlockFailed": "Programm konnte nicht beendet werden. Erneut prüfen und Diagnoseprotokoll lesen.",
+  "fileLockLsofRequired": "Installieren Sie lsof, um die Dateibelegung zu prüfen.",
+  "fileLockSnapshotWarning": "Momentaufnahme: Berechtigungen können Prozesse verbergen. Eine leere Liste garantiert keine Freigabe.",
+  "fileLockForceTerminateWarning": "Unter Windows werden zulässige Programme ohne Speichern zwangsweise beendet.",
+  "fileLockIncompleteInspection": "Prüfung unvollständig. Automatische Freigabe ist gesperrt.",
+  "fileLockSingleFile": "Genau eine reguläre Datei ablegen.",
+  "fileLockSigtermWarning": "Normales Beenden wird angefordert. Programme können dies verweigern oder die Datei offen halten.",
+  "fileLockStillOccupied": "Die Datei wird weiter verwendet. Verbleibende Programme und Ergebnisse prüfen."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Neustartfähig","lockYes":"Ja","lockNo":"Nein"});
+
 export default messages;

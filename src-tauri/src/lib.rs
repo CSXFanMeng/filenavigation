@@ -17,7 +17,13 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256, Sha512};
 use tauri::{Emitter, Manager};
+mod diagnostics;
+mod file_locks;
+mod search_metrics;
 mod updater;
+use diagnostics::{Level, Operation};
+use search_metrics::{Phase, SearchMetrics};
+use serde_json::json;
 
 const UPDATER_MANIFEST_URLS: [&str; 3] = [
     "https://raw.githubusercontent.com/CSXFanMeng/filenavigation/master/updates/latest.json",
@@ -107,7 +113,7 @@ impl SearchSessions {
         let mut sessions = self
             .cancel_tokens
             .lock()
-            .map_err(|_| "searchTaskFailed".to_string())?;
+            .map_err(|error| diagnostics::failure("searchTaskFailed", error))?;
         for previous in sessions.values() {
             previous.store(true, Ordering::Relaxed);
         }
@@ -253,7 +259,10 @@ impl IntegrityHasher {
         match algorithm {
             "sha256" => Ok(Self::Sha256(Sha256::new())),
             "sha512" => Ok(Self::Sha512(Sha512::new())),
-            _ => Err("unsupportedHashAlgorithm".to_string()),
+            _ => Err(diagnostics::failure(
+                "unsupportedHashAlgorithm",
+                "unsupportedHashAlgorithm",
+            )),
         }
     }
 
@@ -373,7 +382,7 @@ impl NameMatcher {
                 .case_insensitive(!case_sensitive)
                 .build()
                 .map(Self::Regex)
-                .map_err(|_| "invalidRegex".to_string());
+                .map_err(|error| diagnostics::failure("invalidRegex", error));
         }
 
         Ok(Self::Plain {
@@ -410,14 +419,14 @@ impl NameMatcher {
 async fn resolve_dropped_directory(paths: Vec<String>) -> Result<String, String> {
     tokio::task::spawn_blocking(move || select_dropped_directory(paths))
         .await
-        .map_err(|_| "searchTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("searchTaskFailed", error))?
 }
 
 fn select_dropped_directory(paths: Vec<String>) -> Result<String, String> {
     paths
         .into_iter()
         .find(|path| Path::new(path).is_dir())
-        .ok_or_else(|| "invalidDirectory".to_string())
+        .ok_or_else(|| diagnostics::failure("invalidDirectory", "invalidDirectory"))
 }
 
 #[tauri::command]
@@ -426,20 +435,33 @@ async fn search_files(
     state: tauri::State<'_, SearchSessions>,
     request: SearchRequest,
 ) -> Result<SearchResponse, String> {
+    let mut operation = Operation::start(
+        "search",
+        json!({"search_id":request.search_id,"root":request.root,"query":request.query,"regex":request.use_regex,"case_sensitive":request.case_sensitive,"include_hidden":request.include_hidden}),
+    );
     let search_id = request.search_id.clone();
     let cancel_token = Arc::new(AtomicBool::new(false));
     state.start(search_id.clone(), cancel_token.clone())?;
 
     let result = tokio::task::spawn_blocking(move || perform_search(app, request, cancel_token))
         .await
-        .map_err(|_| "searchTaskFailed".to_string())?;
+        .map_err(|error| {
+            diagnostics::record(
+                Level::Error,
+                "search.worker_failed",
+                json!({"search_id": search_id, "error":error.to_string()}),
+            );
+            "searchTaskFailed".to_string()
+        })
+        .and_then(|result| result);
 
     state
         .cancel_tokens
         .lock()
-        .map_err(|_| "searchTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("searchTaskFailed", error))?
         .remove(&search_id);
 
+    operation.finish(&result);
     result
 }
 
@@ -449,25 +471,42 @@ async fn verify_file_integrity(
     state: tauri::State<'_, IntegritySessions>,
     request: IntegrityRequest,
 ) -> Result<IntegrityResponse, String> {
+    let mut operation = Operation::start(
+        "integrity",
+        json!({"operation_id":request.operation_id,"source":request.source,"path":request.path,"algorithm":request.algorithm,"selected_files":request.paths.len()}),
+    );
     let operation_id = request.operation_id.clone();
     let cancel_token = Arc::new(AtomicBool::new(false));
     state
         .cancel_tokens
         .lock()
-        .map_err(|_| "integrityTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("integrityTaskFailed", error))?
         .insert(operation_id.clone(), cancel_token.clone());
 
     let result =
         tokio::task::spawn_blocking(move || perform_integrity_check(app, request, cancel_token))
             .await
-            .map_err(|_| "integrityTaskFailed".to_string())?;
+            .map_err(|error| diagnostics::failure("integrityTaskFailed", error))
+            .and_then(|result| result);
 
     state
         .cancel_tokens
         .lock()
-        .map_err(|_| "integrityTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("integrityTaskFailed", error))?
         .remove(&operation_id);
 
+    if let Ok(response) = &result {
+        diagnostics::record(
+            if response.matches == Some(false) {
+                Level::Warn
+            } else {
+                Level::Info
+            },
+            "integrity.summary",
+            json!({"operation_id":operation_id,"files":response.files.len(),"bytes":response.bytes_read,"cancelled":response.cancelled,"matches":response.matches}),
+        );
+    }
+    operation.finish(&result);
     result
 }
 
@@ -476,10 +515,15 @@ fn cancel_integrity_check(
     state: tauri::State<'_, IntegritySessions>,
     operation_id: String,
 ) -> Result<(), String> {
+    diagnostics::record(
+        Level::Info,
+        "integrity.cancel_requested",
+        json!({"operation_id":operation_id}),
+    );
     if let Some(cancel_token) = state
         .cancel_tokens
         .lock()
-        .map_err(|_| "integrityTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("integrityTaskFailed", error))?
         .get(&operation_id)
     {
         cancel_token.store(true, Ordering::Relaxed);
@@ -494,25 +538,42 @@ async fn find_duplicate_files(
     state: tauri::State<'_, DuplicateSessions>,
     request: DuplicateScanRequest,
 ) -> Result<DuplicateScanResponse, String> {
+    let mut operation = Operation::start(
+        "duplicates.scan",
+        json!({"operation_id":request.operation_id,"source":request.source,"path":request.path,"selected_files":request.paths.len()}),
+    );
     let operation_id = request.operation_id.clone();
     let cancel_token = Arc::new(AtomicBool::new(false));
     state
         .cancel_tokens
         .lock()
-        .map_err(|_| "duplicateTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("duplicateTaskFailed", error))?
         .insert(operation_id.clone(), cancel_token.clone());
 
     let result =
         tokio::task::spawn_blocking(move || perform_duplicate_scan(app, request, cancel_token))
             .await
-            .map_err(|_| "duplicateTaskFailed".to_string())?;
+            .map_err(|error| diagnostics::failure("duplicateTaskFailed", error))
+            .and_then(|result| result);
 
     state
         .cancel_tokens
         .lock()
-        .map_err(|_| "duplicateTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("duplicateTaskFailed", error))?
         .remove(&operation_id);
 
+    if let Ok(response) = &result {
+        diagnostics::record(
+            if response.skipped_files > 0 {
+                Level::Warn
+            } else {
+                Level::Info
+            },
+            "duplicates.summary",
+            json!({"operation_id":operation_id,"groups":response.groups.len(),"files":response.total_files,"skipped":response.skipped_files,"cancelled":response.cancelled}),
+        );
+    }
+    operation.finish(&result);
     result
 }
 
@@ -521,10 +582,15 @@ fn cancel_duplicate_scan(
     state: tauri::State<'_, DuplicateSessions>,
     operation_id: String,
 ) -> Result<(), String> {
+    diagnostics::record(
+        Level::Info,
+        "duplicates.cancel_requested",
+        json!({"operation_id":operation_id}),
+    );
     if let Some(cancel_token) = state
         .cancel_tokens
         .lock()
-        .map_err(|_| "duplicateTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("duplicateTaskFailed", error))?
         .get(&operation_id)
     {
         cancel_token.store(true, Ordering::Relaxed);
@@ -537,17 +603,38 @@ fn cancel_duplicate_scan(
 async fn move_duplicate_files_to_trash(
     request: DuplicateDeleteRequest,
 ) -> Result<DuplicateDeleteResponse, String> {
-    tokio::task::spawn_blocking(move || perform_duplicate_delete(request))
+    let mut operation =
+        Operation::start("duplicates.delete", json!({"groups":request.groups.len()}));
+    let result = tokio::task::spawn_blocking(move || perform_duplicate_delete(request))
         .await
-        .map_err(|_| "duplicateDeleteFailed".to_string())?
+        .map_err(|error| diagnostics::failure("duplicateDeleteFailed", error))
+        .and_then(|result| result);
+    if let Ok(response) = &result {
+        diagnostics::record(
+            if response.failed_paths.is_empty() {
+                Level::Info
+            } else {
+                Level::Warn
+            },
+            "duplicates.delete_summary",
+            json!({"deleted":response.deleted_paths,"failed":response.failed_paths,"bytes":response.reclaimed_bytes}),
+        );
+    }
+    operation.finish(&result);
+    result
 }
 
 #[tauri::command]
 fn cancel_search(state: tauri::State<'_, SearchSessions>, search_id: String) -> Result<(), String> {
+    diagnostics::record(
+        Level::Info,
+        "search.cancel_requested",
+        json!({"search_id":search_id}),
+    );
     if let Some(cancel_token) = state
         .cancel_tokens
         .lock()
-        .map_err(|_| "searchTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("searchTaskFailed", error))?
         .get(&search_id)
     {
         cancel_token.store(true, Ordering::Relaxed);
@@ -558,9 +645,13 @@ fn cancel_search(state: tauri::State<'_, SearchSessions>, search_id: String) -> 
 
 #[tauri::command]
 async fn open_path(path: String) -> Result<(), String> {
-    tokio::task::spawn_blocking(move || open_path_native(&path))
+    let mut operation = Operation::start("path.open", json!({"path":path}));
+    let result = tokio::task::spawn_blocking(move || open_path_native(&path))
         .await
-        .map_err(|_| "openTaskFailed".to_string())?
+        .map_err(|error| diagnostics::failure("openTaskFailed", error))
+        .and_then(|result| result);
+    operation.finish(&result);
+    result
 }
 
 #[tauri::command]
@@ -569,9 +660,32 @@ async fn check_for_updates(
     state: tauri::State<'_, UpdateChecker>,
     language: String,
 ) -> Result<UpdateResponse, String> {
+    let mut operation = Operation::start("update.check", json!({"language":language}));
+    let result = check_for_updates_inner(app, state, language).await;
+    if let Ok(response) = &result {
+        diagnostics::record(
+            Level::Info,
+            "update.check_result",
+            json!({"current_version":response.current_version,"latest_version":response.latest_version,"has_update":response.has_update,"release_language":response.release_language}),
+        );
+    }
+    operation.finish(&result);
+    result
+}
+
+async fn check_for_updates_inner(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, UpdateChecker>,
+    language: String,
+) -> Result<UpdateResponse, String> {
     hydrate_update_cache(&app, &state).await;
 
     if let Some(release) = cached_release(&state, Some(RELEASE_CACHE_TTL))? {
+        diagnostics::record(
+            Level::Info,
+            "update.cache_hit",
+            json!({"version":release.latest_version}),
+        );
         return build_update_response(&release, &language);
     }
 
@@ -582,18 +696,26 @@ async fn check_for_updates(
             *state
                 .cached_release
                 .lock()
-                .map_err(|_| "updateCheckFailed".to_string())? = Some(CachedRelease {
-                fetched_at: SystemTime::now(),
-                release: release.clone(),
-            });
+                .map_err(|error| diagnostics::failure("updateCheckFailed", error))? =
+                Some(CachedRelease {
+                    fetched_at: SystemTime::now(),
+                    release: release.clone(),
+                });
             persist_update_cache(&app, &release).await;
             Ok(response)
         }
-        Err(error) => stale_release
-            .as_ref()
-            .map(|release| build_update_response(release, &language))
-            .transpose()?
-            .ok_or(error),
+        Err(error) => {
+            diagnostics::record(
+                Level::Warn,
+                "update.network_failed",
+                json!({"error":error,"using_stale_cache":stale_release.is_some()}),
+            );
+            stale_release
+                .as_ref()
+                .map(|release| build_update_response(release, &language))
+                .transpose()?
+                .ok_or(error)
+        }
     }
 }
 
@@ -604,7 +726,7 @@ fn cached_release(
     let cache = state
         .cached_release
         .lock()
-        .map_err(|_| "updateCheckFailed".to_string())?;
+        .map_err(|error| diagnostics::failure("updateCheckFailed", error))?;
 
     Ok(cache.as_ref().and_then(|cached| {
         let elapsed = SystemTime::now()
@@ -661,8 +783,21 @@ async fn persist_update_cache(app: &tauri::AppHandle, release: &ReleaseInfo) {
         return;
     };
 
-    if tokio::fs::create_dir_all(parent).await.is_ok() {
-        let _ = tokio::fs::write(path, bytes).await;
+    match tokio::fs::create_dir_all(parent).await {
+        Ok(()) => {
+            if let Err(error) = tokio::fs::write(&path, bytes).await {
+                diagnostics::record(
+                    Level::Warn,
+                    "update.cache_write_failed",
+                    json!({"path":path,"error":format!("{error:?}")}),
+                );
+            }
+        }
+        Err(error) => diagnostics::record(
+            Level::Warn,
+            "update.cache_directory_failed",
+            json!({"path":parent,"error":format!("{error:?}")}),
+        ),
     }
 }
 
@@ -670,7 +805,7 @@ fn update_cache_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_cache_dir()
         .map(|directory| directory.join(RELEASE_CACHE_FILE))
-        .map_err(|_| "updateCheckFailed".to_string())
+        .map_err(|error| diagnostics::failure("updateCheckFailed", error))
 }
 
 async fn fetch_release_info(client: &reqwest::Client) -> Result<ReleaseInfo, String> {
@@ -712,7 +847,7 @@ async fn fetch_updater_manifest(client: &reqwest::Client) -> Result<UpdaterManif
                     }
                 }
                 Ok(Err(error)) => last_error = error,
-                Err(_) => last_error = "updateNetworkFailed".to_string(),
+                Err(error) => last_error = diagnostics::failure("updateNetworkFailed", error),
             }
         }
 
@@ -737,22 +872,26 @@ async fn fetch_updater_manifest_once(
     client: &reqwest::Client,
     url: &'static str,
 ) -> Result<UpdaterManifest, String> {
-    let response = client.get(url).send().await.map_err(|_error| {
-        #[cfg(test)]
-        eprintln!("Updater request {url}: {_error:?}");
-        "updateNetworkFailed".to_string()
+    diagnostics::record(Level::Info, "update.manifest_request", json!({"url":url}));
+    let response = client.get(url).send().await.map_err(|error| {
+        diagnostics::record(
+            Level::Warn,
+            "update.manifest_request_failed",
+            json!({"url":url,"error":format!("{error:?}")}),
+        );
+        diagnostics::failure("updateNetworkFailed", error)
     })?;
 
     if response.status() == reqwest::StatusCode::NOT_FOUND {
-        return Err("updateNotFound".to_string());
+        return Err(diagnostics::failure("updateNotFound", "updateNotFound"));
     }
 
     response
         .error_for_status()
-        .map_err(|_| "updateCheckFailed".to_string())?
+        .map_err(|error| diagnostics::failure("updateCheckFailed", error))?
         .json::<UpdaterManifest>()
         .await
-        .map_err(|_| "updateCheckFailed".to_string())
+        .map_err(|error| diagnostics::failure("updateCheckFailed", error))
 }
 
 fn release_info_from_manifest(manifest: UpdaterManifest) -> ReleaseInfo {
@@ -791,10 +930,10 @@ fn release_info_from_manifest(manifest: UpdaterManifest) -> ReleaseInfo {
 
 fn build_update_response(release: &ReleaseInfo, language: &str) -> Result<UpdateResponse, String> {
     let current_version = env!("CARGO_PKG_VERSION").to_string();
-    let current =
-        Version::parse(&current_version).map_err(|_| "versionCompareFailed".to_string())?;
-    let latest =
-        Version::parse(&release.latest_version).map_err(|_| "versionCompareFailed".to_string())?;
+    let current = Version::parse(&current_version)
+        .map_err(|error| diagnostics::failure("versionCompareFailed", error))?;
+    let latest = Version::parse(&release.latest_version)
+        .map_err(|error| diagnostics::failure("versionCompareFailed", error))?;
 
     let (release_notes, release_language) = localized_release_notes(&release.raw_notes, language);
 
@@ -868,6 +1007,7 @@ fn perform_integrity_check(
     const BUFFER_SIZE: usize = 1024 * 1024;
 
     let started = Instant::now();
+    let mut last_log = Instant::now();
     let algorithm = request.algorithm.to_ascii_lowercase();
     let expected_hex_length = IntegrityHasher::new(&algorithm)?.expected_hex_length();
     let expected_hash =
@@ -900,7 +1040,7 @@ fn perform_integrity_check(
         }
         let size = path
             .metadata()
-            .map_err(|_| "fileReadFailed".to_string())?
+            .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?
             .len();
         Ok::<u64, String>(total.saturating_add(size))
     });
@@ -928,13 +1068,17 @@ fn perform_integrity_check(
     let mut buffer = vec![0_u8; BUFFER_SIZE];
     let mut bytes_read = 0_u64;
     let mut last_emit = Instant::now();
+
     let mut files = Vec::with_capacity(total_files);
 
     for (index, path) in targets.iter().enumerate() {
-        let initial_metadata = path.metadata().map_err(|_| "fileReadFailed".to_string())?;
+        let initial_metadata = path
+            .metadata()
+            .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
         let mut reader = BufReader::with_capacity(
             BUFFER_SIZE,
-            File::open(path).map_err(|_| "fileReadFailed".to_string())?,
+            File::open(path)
+                .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?,
         );
         let mut file_hasher = IntegrityHasher::new(&algorithm)?;
 
@@ -961,13 +1105,21 @@ fn perform_integrity_check(
 
             let count = reader
                 .read(&mut buffer)
-                .map_err(|_| "fileReadFailed".to_string())?;
+                .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
             if count == 0 {
                 break;
             }
 
             file_hasher.update(&buffer[..count]);
             bytes_read += count as u64;
+            if last_log.elapsed().as_secs() >= 10 {
+                diagnostics::record(
+                    Level::Info,
+                    "integrity.progress",
+                    json!({"operation_id":request.operation_id,"path":path,"bytes_read":bytes_read,"total_bytes":total_bytes,"completed_files":files.len(),"total_files":total_files,"elapsed_ms":started.elapsed().as_millis()}),
+                );
+                last_log = Instant::now();
+            }
             if last_emit.elapsed().as_millis() >= 100 {
                 let _ = app.emit(
                     "integrity-progress",
@@ -985,11 +1137,16 @@ fn perform_integrity_check(
             }
         }
 
-        let final_metadata = path.metadata().map_err(|_| "fileReadFailed".to_string())?;
+        let final_metadata = path
+            .metadata()
+            .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
         if initial_metadata.len() != final_metadata.len()
             || initial_metadata.modified().ok() != final_metadata.modified().ok()
         {
-            return Err("fileChangedDuringCheck".to_string());
+            return Err(diagnostics::failure(
+                "fileChangedDuringCheck",
+                "fileChangedDuringCheck",
+            ));
         }
 
         files.push(IntegrityFileResult {
@@ -1023,7 +1180,10 @@ fn perform_integrity_check(
             Err(error) => return Err(error),
         };
         if current_targets != targets {
-            return Err("fileChangedDuringCheck".to_string());
+            return Err(diagnostics::failure(
+                "fileChangedDuringCheck",
+                "fileChangedDuringCheck",
+            ));
         }
     }
 
@@ -1094,21 +1254,17 @@ fn collect_integrity_targets(
     let mut targets = match request.source.as_str() {
         "file" => {
             let path = PathBuf::from(request.path.trim());
-            if !path.is_file() {
-                return Err("invalidFile".to_string());
-            }
+            validate_path_kind(&path, false, "invalidFile")?;
             vec![path]
         }
         "folder" => {
             let root = PathBuf::from(request.path.trim());
-            if !root.is_dir() {
-                return Err("invalidDirectory".to_string());
-            }
+            validate_path_kind(&root, true, "invalidDirectory")?;
             collect_folder_files(&root, cancel_token)?
         }
         "filtered" => {
             if request.paths.is_empty() {
-                return Err("noFilteredFiles".to_string());
+                return Err(diagnostics::failure("noFilteredFiles", "noFilteredFiles"));
             }
             request
                 .paths
@@ -1116,13 +1272,18 @@ fn collect_integrity_targets(
                 .map(|path| PathBuf::from(path.trim()))
                 .collect()
         }
-        _ => return Err("invalidIntegritySource".to_string()),
+        _ => {
+            return Err(diagnostics::failure(
+                "invalidIntegritySource",
+                "invalidIntegritySource",
+            ));
+        }
     };
 
     let mut unique = HashSet::new();
     targets.retain(|path| unique.insert(path.clone()));
-    if targets.iter().any(|path| !path.is_file()) {
-        return Err("invalidFile".to_string());
+    for path in &targets {
+        validate_path_kind(path, false, "invalidFile")?;
     }
 
     let root = match request.source.as_str() {
@@ -1151,23 +1312,41 @@ fn collect_integrity_targets(
 }
 
 fn collect_folder_files(root: &Path, cancel_token: &AtomicBool) -> Result<Vec<PathBuf>, String> {
+    diagnostics::record(Level::Info, "folder.index_started", json!({"root":root}));
     let mut queue = VecDeque::from([root.to_path_buf()]);
     let mut files = Vec::new();
+    let mut last_log = Instant::now();
 
     while let Some(directory) = queue.pop_front() {
         if cancel_token.load(Ordering::Relaxed) {
             return Err("integrityCancelled".to_string());
         }
-        let entries = fs::read_dir(directory).map_err(|_| "folderReadFailed".to_string())?;
+        let entries = fs::read_dir(&directory)
+            .map_err(|error| diagnostics::failure_at("folderReadFailed", error, &directory))?;
+        if last_log.elapsed().as_secs() >= 10 {
+            diagnostics::record(
+                Level::Info,
+                "folder.index_progress",
+                json!({"root":root,"path":directory,"files":files.len(),"pending_directories":queue.len()}),
+            );
+            last_log = Instant::now();
+        }
         for entry in entries {
             if cancel_token.load(Ordering::Relaxed) {
                 return Err("integrityCancelled".to_string());
             }
-            let entry = entry.map_err(|_| "folderReadFailed".to_string())?;
+            let entry = entry
+                .map_err(|error| diagnostics::failure_at("folderReadFailed", error, &directory))?;
             let file_type = entry
                 .file_type()
-                .map_err(|_| "folderReadFailed".to_string())?;
-            if file_type.is_dir() {
+                .map_err(|error| diagnostics::failure("folderReadFailed", error))?;
+            if file_type.is_dir()
+                && !is_directory_link(
+                    &entry
+                        .metadata()
+                        .map_err(|error| diagnostics::failure("folderReadFailed", error))?,
+                )
+            {
                 queue.push_back(entry.path());
             } else if file_type.is_file() {
                 files.push(entry.path());
@@ -1175,6 +1354,11 @@ fn collect_folder_files(root: &Path, cancel_token: &AtomicBool) -> Result<Vec<Pa
         }
     }
 
+    diagnostics::record(
+        Level::Info,
+        "folder.index_completed",
+        json!({"root":root,"files":files.len()}),
+    );
     Ok(files)
 }
 
@@ -1192,6 +1376,7 @@ fn perform_duplicate_scan(
     cancel_token: Arc<AtomicBool>,
 ) -> Result<DuplicateScanResponse, String> {
     let started = Instant::now();
+    let mut last_log = Instant::now();
     let (root, targets) = match collect_duplicate_targets(&request, &cancel_token) {
         Ok(targets) => targets,
         Err(error) if error == "duplicateCancelled" => {
@@ -1219,13 +1404,31 @@ fn perform_duplicate_scan(
             ));
         }
 
-        let Ok(metadata) = fs::symlink_metadata(&path) else {
-            skipped_files += 1;
-            continue;
+        let metadata = match fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(error) => {
+                skipped_files += 1;
+                if skipped_files <= 20 {
+                    diagnostics::record(
+                        Level::Warn,
+                        "duplicates.metadata_failed",
+                        json!({"operation_id":request.operation_id,"path":path,"error":format!("{error:?}")}),
+                    );
+                }
+                continue;
+            }
         };
         if !metadata.file_type().is_file() {
             skipped_files += 1;
             continue;
+        }
+        if last_log.elapsed().as_secs() >= 10 {
+            diagnostics::record(
+                Level::Info,
+                "duplicates.index_progress",
+                json!({"operation_id":request.operation_id,"processed_files":index+1,"total_files":total_files,"skipped":skipped_files,"elapsed_ms":started.elapsed().as_millis()}),
+            );
+            last_log = Instant::now();
         }
         let modified_ms = metadata
             .modified()
@@ -1322,7 +1525,16 @@ fn perform_duplicate_scan(
                     started,
                 ));
             }
-            Err(_) => skipped_files += 1,
+            Err(error) => {
+                skipped_files += 1;
+                if skipped_files <= 20 {
+                    diagnostics::record(
+                        Level::Warn,
+                        "duplicates.hash_failed",
+                        json!({"operation_id":request.operation_id,"path":candidate.path,"error":error}),
+                    );
+                }
+            }
         }
     }
 
@@ -1423,9 +1635,7 @@ fn collect_duplicate_targets(
     let (root, mut targets) = match request.source.as_str() {
         "folder" => {
             let root = PathBuf::from(request.path.trim());
-            if !root.is_dir() {
-                return Err("invalidDirectory".to_string());
-            }
+            validate_path_kind(&root, true, "invalidDirectory")?;
             let targets = collect_folder_files(&root, cancel_token).map_err(|error| {
                 if error == "integrityCancelled" {
                     "duplicateCancelled".to_string()
@@ -1437,7 +1647,7 @@ fn collect_duplicate_targets(
         }
         "filtered" => {
             if request.paths.is_empty() {
-                return Err("noFilteredFiles".to_string());
+                return Err(diagnostics::failure("noFilteredFiles", "noFilteredFiles"));
             }
             let root = request
                 .root
@@ -1453,7 +1663,12 @@ fn collect_duplicate_targets(
                 .collect();
             (root, targets)
         }
-        _ => return Err("invalidDuplicateSource".to_string()),
+        _ => {
+            return Err(diagnostics::failure(
+                "invalidDuplicateSource",
+                "invalidDuplicateSource",
+            ));
+        }
     };
 
     let mut unique = HashSet::new();
@@ -1471,13 +1686,14 @@ where
 {
     const BUFFER_SIZE: usize = 1024 * 1024;
 
-    let initial_metadata = fs::symlink_metadata(path).map_err(|_| "fileReadFailed".to_string())?;
+    let initial_metadata = fs::symlink_metadata(path)
+        .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
     if !initial_metadata.file_type().is_file() {
-        return Err("invalidFile".to_string());
+        return Err(diagnostics::failure("invalidFile", "invalidFile"));
     }
     let mut reader = BufReader::with_capacity(
         BUFFER_SIZE,
-        File::open(path).map_err(|_| "fileReadFailed".to_string())?,
+        File::open(path).map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?,
     );
     let mut hasher = Sha256::new();
     let mut buffer = vec![0_u8; BUFFER_SIZE];
@@ -1488,7 +1704,7 @@ where
         }
         let count = reader
             .read(&mut buffer)
-            .map_err(|_| "fileReadFailed".to_string())?;
+            .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
         if count == 0 {
             break;
         }
@@ -1496,11 +1712,15 @@ where
         on_read(count);
     }
 
-    let final_metadata = fs::symlink_metadata(path).map_err(|_| "fileReadFailed".to_string())?;
+    let final_metadata = fs::symlink_metadata(path)
+        .map_err(|error| diagnostics::failure_at("fileReadFailed", error, path))?;
     if initial_metadata.len() != final_metadata.len()
         || initial_metadata.modified().ok() != final_metadata.modified().ok()
     {
-        return Err("fileChangedDuringCheck".to_string());
+        return Err(diagnostics::failure(
+            "fileChangedDuringCheck",
+            "fileChangedDuringCheck",
+        ));
     }
 
     Ok(format!("{:x}", hasher.finalize()))
@@ -1510,7 +1730,10 @@ fn perform_duplicate_delete(
     request: DuplicateDeleteRequest,
 ) -> Result<DuplicateDeleteResponse, String> {
     if request.groups.is_empty() {
-        return Err("noDuplicateSelection".to_string());
+        return Err(diagnostics::failure(
+            "noDuplicateSelection",
+            "noDuplicateSelection",
+        ));
     }
 
     let mut keep_paths = HashSet::new();
@@ -1525,38 +1748,53 @@ fn perform_duplicate_delete(
                 .all(|character| character.is_ascii_hexdigit())
             || group.delete_paths.is_empty()
         {
-            return Err("duplicateSelectionChanged".to_string());
+            return Err(diagnostics::failure(
+                "duplicateSelectionChanged",
+                "duplicateSelectionChanged",
+            ));
         }
 
         let keep_path = PathBuf::from(group.keep_path.trim());
         if !keep_paths.insert(keep_path.clone())
             || hash_duplicate_file(&keep_path, None, |_| {})
-                .map_err(|_| "duplicateSelectionChanged".to_string())?
+                .map_err(|error| diagnostics::failure("duplicateSelectionChanged", error))?
                 != expected_hash
         {
-            return Err("duplicateSelectionChanged".to_string());
+            return Err(diagnostics::failure(
+                "duplicateSelectionChanged",
+                "duplicateSelectionChanged",
+            ));
         }
 
         for value in group.delete_paths {
             let path = PathBuf::from(value.trim());
             if path == keep_path || !delete_paths.insert(path.clone()) {
-                return Err("duplicateSelectionChanged".to_string());
+                return Err(diagnostics::failure(
+                    "duplicateSelectionChanged",
+                    "duplicateSelectionChanged",
+                ));
             }
-            let metadata =
-                fs::symlink_metadata(&path).map_err(|_| "duplicateSelectionChanged".to_string())?;
+            let metadata = fs::symlink_metadata(&path)
+                .map_err(|error| diagnostics::failure("duplicateSelectionChanged", error))?;
             if !metadata.file_type().is_file()
                 || hash_duplicate_file(&path, None, |_| {})
-                    .map_err(|_| "duplicateSelectionChanged".to_string())?
+                    .map_err(|error| diagnostics::failure("duplicateSelectionChanged", error))?
                     != expected_hash
             {
-                return Err("duplicateSelectionChanged".to_string());
+                return Err(diagnostics::failure(
+                    "duplicateSelectionChanged",
+                    "duplicateSelectionChanged",
+                ));
             }
             validated.push((path, metadata.len()));
         }
     }
 
     if keep_paths.iter().any(|path| delete_paths.contains(path)) {
-        return Err("duplicateSelectionChanged".to_string());
+        return Err(diagnostics::failure(
+            "duplicateSelectionChanged",
+            "duplicateSelectionChanged",
+        ));
     }
 
     let mut deleted_paths = Vec::new();
@@ -1567,9 +1805,21 @@ fn perform_duplicate_delete(
         match trash::delete(&path) {
             Ok(()) => {
                 reclaimed_bytes = reclaimed_bytes.saturating_add(size);
+                diagnostics::record(
+                    Level::Info,
+                    "duplicates.file_trashed",
+                    json!({"path":display_path,"bytes":size}),
+                );
                 deleted_paths.push(display_path);
             }
-            Err(_) => failed_paths.push(display_path),
+            Err(error) => {
+                diagnostics::record(
+                    Level::Error,
+                    "duplicates.trash_failed",
+                    json!({"path":display_path,"error":format!("{error:?}")}),
+                );
+                failed_paths.push(display_path);
+            }
         }
     }
 
@@ -1619,7 +1869,10 @@ fn normalize_expected_hash(
             .chars()
             .all(|character| character.is_ascii_hexdigit())
     {
-        return Err("invalidExpectedHash".to_string());
+        return Err(diagnostics::failure(
+            "invalidExpectedHash",
+            "invalidExpectedHash",
+        ));
     }
 
     Ok(Some(normalized))
@@ -1635,6 +1888,28 @@ fn perform_search(
     })
 }
 
+#[track_caller]
+fn validate_path_kind(path: &Path, directory: bool, key: &str) -> Result<(), String> {
+    let metadata = fs::metadata(path).map_err(|error| diagnostics::failure_at(key, error, path))?;
+    if if directory {
+        metadata.is_dir()
+    } else {
+        metadata.is_file()
+    } {
+        Ok(())
+    } else {
+        Err(diagnostics::failure_at(
+            key,
+            if directory {
+                "expected directory"
+            } else {
+                "expected regular file"
+            },
+            path,
+        ))
+    }
+}
+
 fn scan_directory<F>(
     request: SearchRequest,
     cancel_token: Arc<AtomicBool>,
@@ -1643,27 +1918,51 @@ fn scan_directory<F>(
 where
     F: FnMut(SearchProgress),
 {
-    let root = PathBuf::from(request.root.trim());
-    if !root.is_dir() {
-        return Err("invalidDirectory".to_string());
-    }
-
-    let search_id = request.search_id.clone();
-    let started = Instant::now();
-    let matcher = NameMatcher::new(
-        request.query.trim(),
-        request.case_sensitive,
-        request.use_regex,
-    )?;
+    let mut metrics = SearchMetrics::new();
+    let search_id = request.search_id;
+    let setup = metrics
+        .measure(Phase::ValidateRoot, || {
+            let root = PathBuf::from(request.root.trim());
+            validate_path_kind(&root, true, "invalidDirectory").map(|()| root)
+        })
+        .and_then(|root| {
+            metrics
+                .measure(Phase::PrepareMatcher, || {
+                    NameMatcher::new(
+                        request.query.trim(),
+                        request.case_sensitive,
+                        request.use_regex,
+                    )
+                })
+                .map(|matcher| (root, matcher))
+        });
+    let (root, matcher) = match setup {
+        Ok(setup) => setup,
+        Err(error) => {
+            let elapsed = metrics.elapsed();
+            diagnostics::record(
+                Level::Error,
+                "search.summary",
+                json!({"search_id":search_id,"status":"failed","error":error,"files_scanned":0,
+                    "directories_scanned":0,"directories_opened":0,"matched_files":0,"matched_directories":0,
+                    "skipped":0,"skipped_entries":0,"skipped_by_reason":metrics.skip_reasons(),
+                    "elapsed_ms":elapsed.as_millis(),"elapsed_us":elapsed.as_micros(),
+                    "phase_elapsed_us":metrics.timings_us(elapsed)}),
+            );
+            return Err(error);
+        }
+    };
     let search_root = root.clone();
     let mut queue = VecDeque::from([root]);
     let mut results = Vec::new();
     let mut files_scanned = 0;
     let mut directories_scanned = 1;
+    let mut directories_opened = 0;
     let mut matched = SearchMatchCounts::default();
-    let mut skipped_entries = 0;
     let mut cancelled = false;
     let mut last_emit = Instant::now();
+    let mut last_log = Instant::now();
+    let mut detailed_warnings = 0_u64;
 
     while let Some(directory) = queue.pop_front() {
         if cancel_token.load(Ordering::Relaxed) {
@@ -1671,70 +1970,148 @@ where
             break;
         }
 
-        let entries = match fs::read_dir(&directory) {
+        let mut entries = match metrics.measure(Phase::OpenDirectory, || fs::read_dir(&directory)) {
             Ok(entries) => entries,
-            Err(_) => {
-                skipped_entries += 1;
+            Err(error) => {
+                metrics.skip_io(&error);
+                if detailed_warnings < 20 {
+                    metrics.measure(Phase::WriteDiagnostics, || diagnostics::record(
+                        Level::Warn,
+                        "search.read_directory_failed",
+                        json!({"search_id":search_id,"path":directory,"error":error.to_string(),"os_error":error.raw_os_error(),"kind":format!("{:?}",error.kind())}),
+                    ));
+                    detailed_warnings += 1;
+                }
                 continue;
             }
         };
+        directories_opened += 1;
 
-        for entry in entries.flatten() {
+        while let Some(entry) = metrics.measure(Phase::ReadEntry, || entries.next()) {
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    metrics.skip_io(&error);
+                    if detailed_warnings < 20 {
+                        metrics.measure(Phase::WriteDiagnostics, || diagnostics::record(
+                            Level::Warn,
+                            "search.read_entry_failed",
+                            json!({"search_id":search_id,"path":directory,"error":format!("{error:?}")}),
+                        ));
+                        detailed_warnings += 1;
+                    }
+                    continue;
+                }
+            };
             if cancel_token.load(Ordering::Relaxed) {
                 cancelled = true;
                 break;
             }
 
-            let path = entry.path();
-            let file_name = entry.file_name().to_string_lossy().to_string();
-
-            if !request.include_hidden && file_name.starts_with('.') {
+            let (path, file_name, hidden_name) = metrics.measure(Phase::PrepareEntry, || {
+                let file_name = entry.file_name().to_string_lossy().into_owned();
+                let hidden_name = !request.include_hidden && file_name.starts_with('.');
+                (entry.path(), file_name, hidden_name)
+            });
+            if hidden_name {
+                metrics.skip_hidden();
                 continue;
             }
 
-            let metadata = match entry.metadata() {
+            let metadata = match metrics.measure(Phase::ReadMetadata, || entry.metadata()) {
                 Ok(metadata) => metadata,
-                Err(_) => {
-                    skipped_entries += 1;
+                Err(error) => {
+                    metrics.skip_io(&error);
+                    if detailed_warnings < 20 {
+                        metrics.measure(Phase::WriteDiagnostics, || diagnostics::record(
+                            Level::Warn,
+                            "search.metadata_failed",
+                            json!({"search_id":search_id,"path":path,"error":error.to_string(),"os_error":error.raw_os_error()}),
+                        ));
+                        detailed_warnings += 1;
+                    }
                     continue;
                 }
             };
 
-            if !request.include_hidden && is_hidden(&metadata, &file_name) {
+            let classification = metrics.measure(Phase::FilterAndTraverse, || {
+                if !request.include_hidden && is_hidden(&metadata, &file_name) {
+                    return None;
+                }
+                let is_dir = entry_is_directory(&metadata);
+                let is_link = is_dir && is_directory_link(&metadata);
+                if is_dir {
+                    directories_scanned += 1;
+                    if !is_link {
+                        queue.push_back(path.clone());
+                    }
+                } else {
+                    files_scanned += 1;
+                }
+                Some((is_dir, is_link))
+            });
+            let Some((is_dir, is_link)) = classification else {
+                metrics.skip_hidden();
                 continue;
+            };
+            if is_link {
+                metrics.skip("directory_link_not_followed");
+                if detailed_warnings < 20 {
+                    metrics.measure(Phase::WriteDiagnostics, || {
+                        diagnostics::record(
+                            Level::Warn,
+                            "search.directory_link_not_followed",
+                            json!({"search_id":search_id,"path":path}),
+                        )
+                    });
+                    detailed_warnings += 1;
+                }
             }
 
-            let is_dir = metadata.is_dir();
-            if is_dir {
-                directories_scanned += 1;
-                queue.push_back(path.clone());
-            } else {
-                files_scanned += 1;
-            }
-
-            if matcher.is_match(&file_name) {
-                matched.record(is_dir);
-                results.push(to_result(
-                    &search_root,
-                    path.clone(),
-                    file_name,
-                    metadata,
-                    is_dir,
-                ));
+            if metrics.measure(Phase::MatchName, || matcher.is_match(&file_name)) {
+                metrics.measure(Phase::BuildResult, || {
+                    matched.record(is_dir);
+                    results.push(to_result(
+                        &search_root,
+                        path.clone(),
+                        file_name,
+                        metadata,
+                        is_dir,
+                    ));
+                });
             }
 
             if last_emit.elapsed().as_millis() >= 120 {
-                report_progress(SearchProgress {
-                    search_id: search_id.clone(),
-                    files_scanned,
-                    directories_scanned,
-                    files_matched: matched.files,
-                    directories_matched: matched.directories,
-                    skipped_entries,
-                    current_path: path.to_string_lossy().to_string(),
-                    elapsed_ms: started.elapsed().as_millis(),
+                let elapsed_ms = metrics.elapsed().as_millis();
+                let skipped_entries = metrics.operational_skips();
+                metrics.measure(Phase::EmitProgress, || {
+                    report_progress(SearchProgress {
+                        search_id: search_id.clone(),
+                        files_scanned,
+                        directories_scanned,
+                        files_matched: matched.files,
+                        directories_matched: matched.directories,
+                        skipped_entries,
+                        current_path: path.to_string_lossy().to_string(),
+                        elapsed_ms,
+                    })
                 });
                 last_emit = Instant::now();
+            }
+            if last_log.elapsed().as_secs() >= 10 {
+                let elapsed = metrics.elapsed();
+                let timing = metrics.timings_us(elapsed);
+                let skipped = metrics.total_skips();
+                let skipped_by_reason = metrics.skip_reasons();
+                metrics.measure(Phase::WriteDiagnostics, || diagnostics::record(
+                    Level::Info,
+                    "search.progress",
+                    json!({"search_id":search_id,"files_scanned":files_scanned,"directories_scanned":directories_scanned,"directories_opened":directories_opened,
+                        "matched_files":matched.files,"matched_directories":matched.directories,
+                        "skipped":skipped,"skipped_by_reason":skipped_by_reason,"pending_directories":queue.len(),"path":path,
+                        "elapsed_ms":elapsed.as_millis(),"elapsed_us":elapsed.as_micros(),"phase_elapsed_us":timing}),
+                ));
+                last_log = Instant::now();
             }
         }
 
@@ -1743,17 +2120,36 @@ where
         }
     }
 
-    report_progress(SearchProgress {
-        search_id: search_id.clone(),
-        files_scanned,
-        directories_scanned,
-        files_matched: matched.files,
-        directories_matched: matched.directories,
-        skipped_entries,
-        current_path: String::new(),
-        elapsed_ms: started.elapsed().as_millis(),
+    let elapsed_ms = metrics.elapsed().as_millis();
+    let skipped_entries = metrics.operational_skips();
+    metrics.measure(Phase::EmitProgress, || {
+        report_progress(SearchProgress {
+            search_id: search_id.clone(),
+            files_scanned,
+            directories_scanned,
+            files_matched: matched.files,
+            directories_matched: matched.directories,
+            skipped_entries,
+            current_path: String::new(),
+            elapsed_ms,
+        })
     });
 
+    let elapsed = metrics.elapsed();
+    diagnostics::record(
+        if skipped_entries > 0 {
+            Level::Warn
+        } else {
+            Level::Info
+        },
+        "search.summary",
+        json!({"search_id":search_id,"status":if cancelled {"cancelled"} else {"completed"},
+            "files_scanned":files_scanned,"directories_scanned":directories_scanned,"directories_opened":directories_opened,
+            "matched_files":matched.files,"matched_directories":matched.directories,
+            "skipped":metrics.total_skips(),"skipped_entries":skipped_entries,"skipped_by_reason":metrics.skip_reasons(),
+            "detailed_warnings":detailed_warnings,"cancelled":cancelled,
+            "elapsed_ms":elapsed.as_millis(),"elapsed_us":elapsed.as_micros(),"phase_elapsed_us":metrics.timings_us(elapsed)}),
+    );
     Ok(SearchResponse {
         search_id,
         results,
@@ -1763,7 +2159,7 @@ where
             files_matched: matched.files,
             directories_matched: matched.directories,
             skipped_entries,
-            elapsed_ms: started.elapsed().as_millis(),
+            elapsed_ms: elapsed.as_millis(),
         },
         cancelled,
     })
@@ -1771,6 +2167,30 @@ where
 
 fn emit_progress(app: &tauri::AppHandle, progress: SearchProgress) {
     let _ = app.emit("search-progress", progress);
+}
+
+fn entry_is_directory(metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x10 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        metadata.is_dir()
+    }
+}
+
+fn is_directory_link(metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x400 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        metadata.file_type().is_symlink()
+    }
 }
 
 fn normalize(value: &str, case_sensitive: bool) -> String {
@@ -1836,7 +2256,7 @@ fn open_path_native(path: &str) -> Result<(), String> {
         .arg(path)
         .spawn()
         .map(|_| ())
-        .map_err(|_| "openPathFailed".to_string())
+        .map_err(|error| diagnostics::failure("openPathFailed", error))
 }
 
 #[cfg(target_os = "macos")]
@@ -1845,7 +2265,7 @@ fn open_path_native(path: &str) -> Result<(), String> {
         .arg(path)
         .spawn()
         .map(|_| ())
-        .map_err(|_| "openPathFailed".to_string())
+        .map_err(|error| diagnostics::failure("openPathFailed", error))
 }
 
 #[cfg(all(target_family = "unix", not(target_os = "macos")))]
@@ -1854,21 +2274,32 @@ fn open_path_native(path: &str) -> Result<(), String> {
         .arg(path)
         .spawn()
         .map(|_| ())
-        .map_err(|_| "openPathFailed".to_string())
+        .map_err(|error| diagnostics::failure("openPathFailed", error))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .setup(|app| {
+            diagnostics::init(app.handle())?;
+            file_locks::start_cleanup(app.state::<file_locks::FileLockState>().inner().clone());
+            Ok(())
+        })
         .manage(SearchSessions::default())
         .manage(IntegritySessions::default())
         .manage(DuplicateSessions::default())
         .manage(UpdateChecker::default())
         .manage(updater::InstallState::default())
+        .manage(file_locks::FileLockState::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            diagnostics::get_diagnostics,
+            diagnostics::record_frontend_log,
+            diagnostics::open_log_directory,
+            file_locks::inspect_file_locks,
+            file_locks::unlock_file,
             updater::install_update,
             resolve_dropped_directory,
             search_files,
@@ -1881,8 +2312,14 @@ pub fn run() {
             open_path,
             check_for_updates
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running FileNavigation");
+        .build(tauri::generate_context!())
+        .expect("error while building FileNavigation")
+        .run(|_, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                diagnostics::record(Level::Info, "app.exiting", json!({}));
+                diagnostics::flush();
+            }
+        });
 }
 
 #[cfg(test)]
@@ -2174,6 +2611,97 @@ English notes.
         let nested = root.join("xx").join("123").join("abc").join("report.pdf");
 
         assert_eq!(relative_path(&root, &nested), "xx/123/abc/report.pdf");
+    }
+
+    #[test]
+    fn many_file_scan_progress_and_elapsed_are_monotonic() {
+        let directory = std::env::temp_dir().join(format!(
+            "fn-many-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&directory).unwrap();
+        for index in 0..4096 {
+            fs::write(directory.join(format!("file-{index}.txt")), b"fixture").unwrap();
+        }
+        let mut previous = (0, 0, 0);
+        let response = scan_directory(
+            SearchRequest {
+                search_id: "many-file-monotonic".into(),
+                root: directory.to_string_lossy().into(),
+                query: String::new(),
+                case_sensitive: false,
+                use_regex: false,
+                include_hidden: true,
+            },
+            Arc::new(AtomicBool::new(false)),
+            |progress| {
+                assert!(progress.files_scanned >= previous.0);
+                assert!(progress.files_matched >= previous.1);
+                assert!(progress.elapsed_ms >= previous.2);
+                previous = (
+                    progress.files_scanned,
+                    progress.files_matched,
+                    progress.elapsed_ms,
+                );
+            },
+        )
+        .unwrap();
+        assert_eq!(response.stats.files_scanned, 4096);
+        assert_eq!(response.stats.files_matched, 4096);
+        assert!(response.stats.elapsed_ms >= previous.2);
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn directory_links_do_not_create_recursive_scans() {
+        let directory = std::env::temp_dir().join(format!(
+            "fn-link-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(directory.join("nested")).unwrap();
+        fs::write(directory.join("nested/file.txt"), b"fixture").unwrap();
+        let link = directory.join("nested/back");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            let status = std::process::Command::new("powershell.exe")
+                .args(["-NoProfile", "-NonInteractive", "-Command", "New-Item -ItemType Junction -Path $env:FN_TEST_LINK -Target $env:FN_TEST_ROOT -ErrorAction Stop | Out-Null"])
+                .env("FN_TEST_LINK", &link).env("FN_TEST_ROOT", &directory).creation_flags(0x08000000).status().unwrap();
+            assert!(status.success());
+        }
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&directory, &link).unwrap();
+        let response = scan_directory(
+            SearchRequest {
+                search_id: "link-cycle".into(),
+                root: directory.to_string_lossy().into(),
+                query: String::new(),
+                case_sensitive: false,
+                use_regex: false,
+                include_hidden: true,
+            },
+            Arc::new(AtomicBool::new(false)),
+            |_| {},
+        )
+        .unwrap();
+        assert!(response.stats.files_scanned <= 2);
+        assert!(response.stats.directories_scanned <= 3);
+        #[cfg(windows)]
+        {
+            assert_eq!(response.stats.skipped_entries, 1);
+            fs::remove_dir(&link).unwrap();
+        }
+        #[cfg(unix)]
+        fs::remove_file(&link).unwrap();
+        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

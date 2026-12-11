@@ -18,6 +18,8 @@ AI was used during development only. FileNavigation does not call OpenAI service
 
 ## Highlights
 
+- Local rotating INFO/WARN/ERROR logs with unique source codes, backtraces and a settings-based viewer
+- File occupancy inspection with detailed program information and explicitly confirmed, identity-checked unlocking
 - Drag a local folder into the window to search it immediately using the current search rules
 - Fully asynchronous, cancellable local file search with live progress
 - Local SHA-256/SHA-512 integrity verification for single files, whole folders, and current filtered results

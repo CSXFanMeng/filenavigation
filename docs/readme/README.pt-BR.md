@@ -6,6 +6,8 @@ FileNavigation é um aplicativo desktop em Rust + Tauri para localizar arquivos 
 
 ## Recursos
 
+- Logs locais rotativos INFO/WARN/ERROR com códigos de origem, pilhas e visualizador nas configurações ([DIAGNOSTICS.md](../DIAGNOSTICS.md))
+- Inspeção de arquivos em uso com detalhes dos programas e liberação confirmada após verificar a identidade
 - Pesquisa local de arquivos e pastas
 - Arraste uma pasta local para a janela para pesquisar imediatamente com as regras atuais
 - Verificação local SHA-256/SHA-512 de arquivos, pastas inteiras e resultados filtrados, com impressão geral comparável

@@ -122,6 +122,9 @@
                 <i data-lucide="copy-minus" aria-hidden="true"></i>
                 <span data-i18n="toolDuplicates">Duplicates</span>
               </button>
+              <button id="tool-locks" class="tool-switch-button" type="button" role="tab" aria-selected="false" aria-controls="locks-tool-panel" data-tool-target="locks">
+                <i data-lucide="lock-keyhole-open" aria-hidden="true"></i><span data-i18n="toolLocks">File locks</span>
+              </button>
             </nav>
 
             <section id="search-tool-panel" class="sidebar-tool-panel" role="tabpanel" aria-labelledby="tool-search" data-tool-panel="search">
@@ -352,6 +355,16 @@
                   <span data-i18n="cancelSearchButton">Cancel</span>
                 </button>
               </div>
+            </section>
+            <section id="locks-tool-panel" class="sidebar-tool-panel" role="tabpanel" aria-labelledby="tool-locks" data-tool-panel="locks" hidden>
+              <div class="field">
+                <label for="lock-path"><i data-lucide="file-lock-2" aria-hidden="true"></i><span data-i18n="lockFile">File</span></label>
+                <div class="path-row">
+                  <div class="control-shell input-shell"><i data-lucide="file-input" aria-hidden="true"></i><input id="lock-path" type="text" spellcheck="false" data-i18n-placeholder="lockFilePlaceholder" placeholder="Choose or drop a file" /></div>
+                  <button id="pick-lock-file" class="icon-button" type="button" data-i18n-title="pickIntegrityFile" data-i18n-aria-label="pickIntegrityFile" title="Choose file" aria-label="Choose file"><i data-lucide="folder-open" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <div class="action-row"><button id="inspect-locks" class="primary" type="button"><i data-lucide="scan-search" aria-hidden="true"></i><span data-i18n="inspectLocks">Check occupancy</span></button></div>
             </section>
           </div>
 
@@ -611,7 +624,25 @@
               </section>
             </div>
           </section>
+          <section id="locks-tool-view" class="tool-view locks-tool-view" data-tool-view="locks" hidden>
+            <header class="topbar">
+              <div class="status-heading"><div class="status-icon" aria-hidden="true"><i data-lucide="lock-keyhole-open"></i></div><div><p class="eyebrow" data-i18n="toolLocks">File locks</p><h2 id="locks-status" data-i18n="locksReady">Ready to inspect</h2></div></div>
+              <button id="unlock-file" class="danger-button icon-command" type="button" disabled><i data-lucide="lock-keyhole-open" aria-hidden="true"></i><span data-i18n="unlockFile">Unlock file</span></button>
+            </header>
+            <p id="locks-detail" class="lock-detail" role="status"></p>
+            <div id="lock-process-list" class="lock-process-list" tabindex="0">
+              <div class="empty-state"><div class="empty-symbol" aria-hidden="true"><i data-lucide="file-lock-2"></i></div><h3 data-i18n="locksReady">Ready to inspect</h3></div>
+            </div>
+          </section>
         </section>
+        </section>
+      </div>
+
+      <div id="unlock-confirm-dialog" class="dialog-backdrop" hidden>
+        <section class="dialog-window confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="unlock-confirm-title">
+          <header class="dialog-header"><div class="section-heading"><span class="section-icon danger-icon"><i data-lucide="shield-alert" aria-hidden="true"></i></span><h2 id="unlock-confirm-title" data-i18n="unlockConfirmTitle">End occupying programs?</h2></div><button class="dialog-close" type="button" data-dialog-close data-i18n-title="closeDialog" data-i18n-aria-label="closeDialog" title="Close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></header>
+          <div class="dialog-body"><p id="unlock-confirm-warning" data-i18n="unlockWarning">Ending programs may lose unsaved work and affect other files. Save your work before continuing.</p><pre id="unlock-confirm-processes" class="unlock-confirm-processes"></pre></div>
+          <footer class="dialog-actions"><button class="secondary" type="button" data-dialog-close data-i18n="cancelAction">Cancel</button><button id="confirm-unlock" class="danger-button icon-command" type="button"><i data-lucide="lock-keyhole-open" aria-hidden="true"></i><span data-i18n="confirmUnlock">End programs and unlock</span></button></footer>
         </section>
       </div>
 
@@ -756,6 +787,10 @@
                 <i data-lucide="languages" aria-hidden="true"></i>
                 <span data-i18n="languageLabel">Language</span>
               </button>
+              <button id="settings-tab-diagnostics" class="settings-nav-item" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-diagnostics" data-settings-target="diagnostics" tabindex="-1">
+                <i data-lucide="scroll-text" aria-hidden="true"></i>
+                <span data-i18n="diagnosticsTitle">Diagnostic logs</span>
+              </button>
             </nav>
             <div class="settings-content">
               <section
@@ -818,6 +853,24 @@
                     <i data-lucide="chevron-down" aria-hidden="true"></i>
                   </div>
                 </div>
+              </section>
+              <section id="settings-panel-diagnostics" class="settings-section" role="tabpanel" aria-labelledby="settings-tab-diagnostics" data-settings-section="diagnostics" hidden>
+                <div class="settings-section-heading"><h3 data-i18n="diagnosticsTitle">Diagnostic logs</h3></div>
+                <div class="diagnostic-toolbar">
+                  <div class="control-shell select-shell">
+                    <select id="diagnostic-level" data-i18n-aria-label="logLevel" aria-label="Log level">
+                      <option value="all" data-i18n="logAll">All levels</option>
+                      <option value="info" data-i18n="logInfo">Information</option>
+                      <option value="warn" data-i18n="logWarn">Warnings</option>
+                      <option value="error" data-i18n="logError">Errors</option>
+                    </select><i data-lucide="chevron-down" aria-hidden="true"></i>
+                  </div>
+                  <button id="refresh-logs" class="dialog-close" type="button" data-i18n-title="refreshLogs" data-i18n-aria-label="refreshLogs" title="Refresh logs" aria-label="Refresh logs"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+                  <button id="open-log-directory" class="dialog-close" type="button" data-i18n-title="openLogDirectory" data-i18n-aria-label="openLogDirectory" title="Open log folder" aria-label="Open log folder"><i data-lucide="folder-open" aria-hidden="true"></i></button>
+                </div>
+                <output id="diagnostic-directory" class="diagnostic-directory"></output>
+                <p id="diagnostic-status" class="diagnostic-status" role="status"></p>
+                <div id="diagnostic-list" class="diagnostic-list" tabindex="0" data-i18n-aria-label="diagnosticsTitle" aria-label="Diagnostic logs"></div>
               </section>
             </div>
           </div>

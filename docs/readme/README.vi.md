@@ -6,6 +6,8 @@ FileNavigation là ứng dụng máy tính Rust + Tauri để tìm tệp và th�
 
 ## Tính Năng
 
+- Nhật ký cục bộ luân phiên INFO/WARN/ERROR với mã nguồn lỗi, ngăn xếp và trình xem trong cài đặt ([DIAGNOSTICS.md](../DIAGNOSTICS.md))
+- Kiểm tra tệp đang dùng, thông tin chương trình chi tiết và giải phóng sau khi xác nhận và kiểm tra định danh
 - Tìm kiếm tệp và thư mục cục bộ
 - Kéo thư mục cục bộ vào cửa sổ để tìm kiếm ngay theo điều kiện hiện tại
 - Kiểm tra toàn vẹn SHA-256/SHA-512 cục bộ cho một tệp, toàn bộ thư mục và kết quả đã lọc, kèm dấu vân tay tổng thể để so sánh

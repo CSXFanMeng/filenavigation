@@ -120,4 +120,81 @@ const messages = {
     duplicateGroupTitle: (index) => `المجموعة ${index}`, keptCopy: "احتفاظ", openItem: "فتح الملف", duplicateKeepRequired: "يجب إبقاء ملف واحد على الأقل في كل مجموعة.", duplicateTaskFailed: "تعذر إكمال فحص التكرارات.", invalidDuplicateSource: "اختر مصدر فحص صالحا.", duplicateCancelled: "ألغي فحص التكرارات.", duplicateSelectionChanged: "تغيرت الملفات المحددة أو لم تعد متطابقة. أعد الفحص.", noDuplicateSelection: "حدد نسخة مكررة واحدة على الأقل.", duplicateDeleteFailed: "تعذر نقل الملفات إلى سلة المهملات.", duplicatesDeleteComplete: "اكتمل التنظيف", duplicatesDeleteCompleteDetail: "نُقلت النسخ المحددة إلى سلة المهملات.", duplicatesDeletedDetail: (count, size) => `نُقل ${count} ملفات · استُعيدت ${size}`, duplicatesDeletePartial: "اكتمل التنظيف جزئيا", duplicatesDeletePartialDetail: (deleted, failed) => `نُقل ${deleted} ملفات؛ وتعذر نقل ${failed}.`
 };
 
+Object.assign(messages, {
+  "diagnosticsTitle": "سجلات التشخيص",
+  "logLevel": "مستوى السجل",
+  "logAll": "جميع المستويات",
+  "logInfo": "معلومات",
+  "logWarn": "تحذيرات",
+  "logError": "أخطاء",
+  "refreshLogs": "تحديث السجلات",
+  "openLogDirectory": "فتح مجلد السجلات",
+  "logEmpty": "لا توجد سجلات مطابقة",
+  "logStorageError": "تعذر حفظ السجلات:",
+  "logDropped": "سجلات لم تكتب على القرص",
+  "diagnosticsUnavailable": "سجلات التشخيص غير متاحة"
+});
+
+Object.assign(messages, {
+  "toolLocks": "إشغال الملفات",
+  "lockFilePlaceholder": "اختر ملفًا واحدًا أو أسقطه",
+  "inspectLocks": "فحص الإشغال",
+  "locksReady": "جاهز للفحص",
+  "locksInspecting": "جارٍ فحص إشغال الملف",
+  "locksFound": "البرامج التي تستخدم الملف",
+  "locksNone": "لم تظهر برامج تشغل الملف",
+  "locksFailed": "فشلت عملية إشغال الملف",
+  "unlockFile": "تحرير الملف",
+  "unlockConfirmTitle": "إنهاء البرامج التي تستخدمه؟",
+  "unlockWarning": "قد يؤدي إنهاء هذه البرامج إلى فقدان العمل غير المحفوظ والتأثير في ملفات أخرى. احفظ عملك قبل المتابعة.",
+  "confirmUnlock": "إنهاء البرامج والتحرير",
+  "locksUnlocking": "جارٍ طلب إنهاء البرامج",
+  "lockUnknown": "غير متاح",
+  "lockExecutable": "الملف التنفيذي",
+  "lockCommandLine": "سطر الأوامر",
+  "lockUser": "المستخدم / UID",
+  "lockParentPid": "PID للعملية الأم",
+  "lockStartedAt": "وقت البدء",
+  "lockService": "الخدمة",
+  "lockSession": "معرّف الجلسة",
+  "lockApplicationType": "نوع التطبيق",
+  "lockIdentity": "هوية الإنشاء",
+  "lockEndRequested": "تم طلب إنهاء العملية"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "انتهت صلاحية الفحص أو تغير الملف أو العملية. أعد الفحص.",
+  "fileLockUnsafeProcess": "لم تجتز العملية فحوص السلامة. الإنهاء التلقائي معطل.",
+  "fileLockDetailsUnavailable": "بعض التفاصيل غير متاحة بسبب الأذونات أو قيود النظام.",
+  "fileLockInspectFailed": "تعذر فحص استخدام الملف. راجع سجلات التشخيص.",
+  "fileLockUnlockFailed": "تعذر إنهاء البرنامج. أعد الفحص وراجع السجلات.",
+  "fileLockLsofRequired": "ثبّت lsof لفحص استخدام الملفات على هذا النظام.",
+  "fileLockSnapshotWarning": "هذه لقطة للحالة. قد تخفي الأذونات بعض البرامج؛ القائمة الفارغة لا تضمن تحرير الملف.",
+  "fileLockForceTerminateWarning": "في Windows تنتهي البرامج المسموح بها بالقوة دون حفظ.",
+  "fileLockIncompleteInspection": "الفحص غير مكتمل. التحرير التلقائي معطل.",
+  "fileLockSingleFile": "أسقط ملفًا عاديًا واحدًا فقط.",
+  "fileLockSigtermWarning": "يُطلب إغلاق طبيعي. قد يرفض البرنامج أو يبقي الملف مفتوحًا.",
+  "fileLockStillOccupied": "الملف لا يزال مستخدمًا. راجع البرامج المتبقية والنتائج."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"قابل لإعادة التشغيل","lockYes":"نعم","lockNo":"لا"});
+
 export default messages;

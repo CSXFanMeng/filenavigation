@@ -120,4 +120,82 @@ const messages = {
     duplicateGroupTitle: (index) => `그룹 ${index}`, keptCopy: "보존", openItem: "파일 열기", duplicateKeepRequired: "각 그룹에 파일을 하나 이상 남겨야 합니다.", duplicateTaskFailed: "중복 검사를 완료할 수 없습니다.", invalidDuplicateSource: "올바른 검사 원본을 선택하세요.", duplicateCancelled: "중복 검사가 취소되었습니다.", duplicateSelectionChanged: "선택한 파일이 변경되었거나 더 이상 동일하지 않습니다. 다시 검사하세요.", noDuplicateSelection: "중복 복사본을 하나 이상 선택하세요.", duplicateDeleteFailed: "선택한 파일을 휴지통으로 이동할 수 없습니다.", duplicatesDeleteComplete: "정리 완료", duplicatesDeleteCompleteDetail: "선택한 복사본을 휴지통으로 이동했습니다.", duplicatesDeletedDetail: (count, size) => `${count}개 파일 이동 · ${size} 확보`, duplicatesDeletePartial: "일부 정리 완료", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted}개 파일 이동, ${failed}개는 이동하지 못했습니다.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "진단 로그",
+  "logLevel": "로그 수준",
+  "logAll": "모든 수준",
+  "logInfo": "정보",
+  "logWarn": "경고",
+  "logError": "오류",
+  "refreshLogs": "로그 새로 고침",
+  "openLogDirectory": "로그 폴더 열기",
+  "logEmpty": "일치하는 로그가 없습니다",
+  "logStorageError": "로그를 저장할 수 없습니다:",
+  "logDropped": "디스크에 기록되지 않은 로그 수",
+  "diagnosticsUnavailable": "진단 로그를 사용할 수 없습니다"
+});
+
+Object.assign(messages, {
+  "toolLocks": "파일 점유",
+  "lockFilePlaceholder": "파일 하나를 선택하거나 놓기",
+  "inspectLocks": "점유 확인",
+  "locksReady": "확인 준비됨",
+  "locksInspecting": "파일 점유 확인 중",
+  "locksFound": "파일을 사용하는 프로그램",
+  "locksNone": "확인 가능한 점유 프로그램 없음",
+  "locksFailed": "파일 점유 작업 실패",
+  "unlockFile": "점유 해제",
+  "unlockConfirmTitle": "점유 프로그램을 종료할까요?",
+  "unlockWarning": "종료하면 저장하지 않은 데이터가 손실되고 다른 파일에 영향을 줄 수 있습니다. 계속하기 전에 작업을 저장하세요.",
+  "confirmUnlock": "프로그램 종료 및 해제",
+  "locksUnlocking": "종료 요청 중",
+  "lockUnknown": "확인할 수 없음",
+  "lockExecutable": "실행 파일",
+  "lockCommandLine": "명령줄",
+  "lockUser": "사용자 / UID",
+  "lockParentPid": "부모 PID",
+  "lockStartedAt": "시작 시간",
+  "lockService": "서비스",
+  "lockSession": "세션 ID",
+  "lockApplicationType": "앱 유형",
+  "lockIdentity": "생성 식별자",
+  "lockEndRequested": "프로세스 종료 요청됨"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "확인이 만료되었거나 파일 또는 프로세스가 변경되었습니다. 다시 확인하세요.",
+  "fileLockUnsafeProcess": "안전 검사를 통과하지 못해 자동 종료가 차단되었습니다.",
+  "fileLockDetailsUnavailable": "권한 또는 시스템 제한으로 일부 정보를 확인할 수 없습니다.",
+  "fileLockInspectFailed": "파일 사용을 확인할 수 없습니다. 진단 로그를 확인하세요.",
+  "fileLockUnlockFailed": "프로그램을 종료할 수 없습니다. 다시 확인하고 진단 로그를 보세요.",
+  "fileLockLsofRequired": "이 시스템에서 파일 사용을 확인하려면 lsof를 설치하세요.",
+  "fileLockSnapshotWarning": "현재 상태의 스냅샷입니다. 권한으로 점유자가 숨겨질 수 있어 빈 목록이 해제를 보장하지 않습니다.",
+  "fileLockForceTerminateWarning": "Windows에서는 허용된 프로그램을 저장하지 않고 강제 종료합니다.",
+  "fileLockIncompleteInspection": "확인 결과가 불완전하여 자동 해제가 차단되었습니다.",
+  "fileLockSingleFile": "일반 파일 하나만 놓으세요.",
+  "fileLockSigtermWarning": "정상 종료를 요청합니다. 프로그램이 거부하거나 파일을 계속 사용할 수 있습니다.",
+  "fileLockStillOccupied": "파일이 아직 사용 중입니다. 남은 프로그램과 결과를 확인하세요."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"다시 시작 가능","lockYes":"예","lockNo":"아니요"});
+
 export default messages;

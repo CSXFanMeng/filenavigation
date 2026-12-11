@@ -120,4 +120,81 @@ const messages = {
     duplicateGroupTitle: (index) => `กลุ่ม ${index}`, keptCopy: "เก็บไว้", openItem: "เปิดไฟล์", duplicateKeepRequired: "แต่ละกลุ่มต้องเหลือไฟล์อย่างน้อยหนึ่งไฟล์", duplicateTaskFailed: "ไม่สามารถสแกนไฟล์ซ้ำให้เสร็จได้", invalidDuplicateSource: "เลือกแหล่งสแกนที่ถูกต้อง", duplicateCancelled: "ยกเลิกการสแกนไฟล์ซ้ำแล้ว", duplicateSelectionChanged: "ไฟล์ที่เลือกเปลี่ยนไปหรือไม่เหมือนกันแล้ว โปรดสแกนใหม่", noDuplicateSelection: "เลือกสำเนาซ้ำอย่างน้อยหนึ่งไฟล์", duplicateDeleteFailed: "ไม่สามารถย้ายไฟล์ไปถังขยะได้", duplicatesDeleteComplete: "ล้างเสร็จแล้ว", duplicatesDeleteCompleteDetail: "ย้ายสำเนาที่เลือกไปถังขยะแล้ว", duplicatesDeletedDetail: (count, size) => `ย้าย ${count} ไฟล์ · คืนพื้นที่ ${size}`, duplicatesDeletePartial: "ล้างเสร็จบางส่วน", duplicatesDeletePartialDetail: (deleted, failed) => `ย้ายแล้ว ${deleted} ไฟล์; ย้ายไม่ได้ ${failed} ไฟล์`
 };
 
+Object.assign(messages, {
+  "diagnosticsTitle": "บันทึกการวินิจฉัย",
+  "logLevel": "ระดับบันทึก",
+  "logAll": "ทุกระดับ",
+  "logInfo": "ข้อมูล",
+  "logWarn": "คำเตือน",
+  "logError": "ข้อผิดพลาด",
+  "refreshLogs": "รีเฟรชบันทึก",
+  "openLogDirectory": "เปิดโฟลเดอร์บันทึก",
+  "logEmpty": "ไม่มีบันทึกที่ตรงกัน",
+  "logStorageError": "ไม่สามารถบันทึกลงดิสก์:",
+  "logDropped": "รายการที่ไม่ได้เขียนลงดิสก์",
+  "diagnosticsUnavailable": "ไม่สามารถใช้งานบันทึกการวินิจฉัย"
+});
+
+Object.assign(messages, {
+  "toolLocks": "ไฟล์ที่ใช้งานอยู่",
+  "lockFilePlaceholder": "เลือกหรือลากไฟล์หนึ่งไฟล์มาวาง",
+  "inspectLocks": "ตรวจสอบการใช้งาน",
+  "locksReady": "พร้อมตรวจสอบ",
+  "locksInspecting": "กำลังตรวจสอบไฟล์",
+  "locksFound": "โปรแกรมที่ใช้ไฟล์",
+  "locksNone": "ไม่พบโปรแกรมที่มองเห็นได้",
+  "locksFailed": "ดำเนินการกับไฟล์ไม่สำเร็จ",
+  "unlockFile": "ปลดล็อกไฟล์",
+  "unlockConfirmTitle": "สิ้นสุดโปรแกรมที่ใช้ไฟล์หรือไม่?",
+  "unlockWarning": "การสิ้นสุดโปรแกรมอาจทำให้งานที่ยังไม่บันทึกสูญหายและกระทบไฟล์อื่น โปรดบันทึกงานก่อนดำเนินการต่อ",
+  "confirmUnlock": "สิ้นสุดและปลดล็อก",
+  "locksUnlocking": "กำลังขอปิดโปรแกรม",
+  "lockUnknown": "ไม่พร้อมใช้งาน",
+  "lockExecutable": "ไฟล์โปรแกรม",
+  "lockCommandLine": "บรรทัดคำสั่ง",
+  "lockUser": "ผู้ใช้ / UID",
+  "lockParentPid": "PID หลัก",
+  "lockStartedAt": "เวลาเริ่ม",
+  "lockService": "บริการ",
+  "lockSession": "ID เซสชัน",
+  "lockApplicationType": "ประเภทแอป",
+  "lockIdentity": "ตัวระบุการสร้าง",
+  "lockEndRequested": "ส่งคำขอสิ้นสุดกระบวนการแล้ว"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "การตรวจสอบหมดอายุหรือไฟล์หรือกระบวนการเปลี่ยนไป โปรดตรวจสอบใหม่",
+  "fileLockUnsafeProcess": "ไม่ผ่านการตรวจสอบความปลอดภัย จึงปิดการสิ้นสุดอัตโนมัติ",
+  "fileLockDetailsUnavailable": "ข้อมูลบางส่วนไม่พร้อมใช้งานเนื่องจากสิทธิ์หรือข้อจำกัดของระบบ",
+  "fileLockInspectFailed": "ไม่สามารถตรวจสอบการใช้งาน โปรดดูบันทึกการวินิจฉัย",
+  "fileLockUnlockFailed": "ไม่สามารถสิ้นสุดโปรแกรม โปรดตรวจสอบใหม่และดูบันทึก",
+  "fileLockLsofRequired": "ติดตั้ง lsof เพื่อตรวจสอบการใช้ไฟล์ในระบบนี้",
+  "fileLockSnapshotWarning": "นี่คือภาพสถานะชั่วขณะ สิทธิ์อาจซ่อนกระบวนการ รายการว่างจึงไม่รับประกันว่าไฟล์ถูกปลดล็อก",
+  "fileLockForceTerminateWarning": "ใน Windows จะบังคับสิ้นสุดโปรแกรมที่อนุญาตโดยไม่บันทึก",
+  "fileLockIncompleteInspection": "ผลตรวจสอบไม่ครบถ้วน จึงปิดการปลดล็อกอัตโนมัติ",
+  "fileLockSingleFile": "โปรดวางไฟล์ปกติเพียงหนึ่งไฟล์",
+  "fileLockSigtermWarning": "จะขอให้ปิดตามปกติ โปรแกรมอาจปฏิเสธหรือเปิดไฟล์ค้างไว้",
+  "fileLockStillOccupied": "ไฟล์ยังใช้งานอยู่ โปรดดูโปรแกรมที่เหลือและผลลัพธ์"
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"เริ่มใหม่ได้","lockYes":"ใช่","lockNo":"ไม่"});
+
 export default messages;

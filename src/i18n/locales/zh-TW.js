@@ -168,4 +168,82 @@ const messages = {
     duplicatesDeletePartial: "部分清理完成", duplicatesDeletePartialDetail: (deleted, failed) => `已將 ${deleted} 個檔案移至垃圾桶，另有 ${failed} 個檔案無法移動。`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "診斷日誌",
+  "logLevel": "日誌等級",
+  "logAll": "全部等級",
+  "logInfo": "一般資訊",
+  "logWarn": "警告",
+  "logError": "錯誤",
+  "refreshLogs": "重新整理日誌",
+  "openLogDirectory": "開啟日誌資料夾",
+  "logEmpty": "暫無符合條件的日誌",
+  "logStorageError": "無法儲存日誌：",
+  "logDropped": "未寫入磁碟的日誌數",
+  "diagnosticsUnavailable": "診斷日誌無法使用"
+});
+
+Object.assign(messages, {
+  "toolLocks": "檔案佔用",
+  "lockFilePlaceholder": "選擇或拖入一個檔案",
+  "inspectLocks": "檢查佔用",
+  "locksReady": "等待檢查檔案",
+  "locksInspecting": "正在檢查檔案佔用",
+  "locksFound": "佔用此檔案的程式",
+  "locksNone": "未發現可見的佔用程式",
+  "locksFailed": "檔案佔用操作失敗",
+  "unlockFile": "解除佔用",
+  "unlockConfirmTitle": "是否結束佔用程式？",
+  "unlockWarning": "結束這些程式可能導致未儲存的資料遺失，並影響其他檔案。請先儲存工作，再確認繼續。",
+  "confirmUnlock": "結束程式並解除佔用",
+  "locksUnlocking": "正在要求結束程式",
+  "lockUnknown": "無法取得",
+  "lockExecutable": "程式路徑",
+  "lockCommandLine": "命令列",
+  "lockUser": "使用者 / UID",
+  "lockParentPid": "父程序 PID",
+  "lockStartedAt": "啟動時間",
+  "lockService": "服務名稱",
+  "lockSession": "工作階段 ID",
+  "lockApplicationType": "程式類型",
+  "lockIdentity": "建立身分識別",
+  "lockEndRequested": "已要求結束程序"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "檢查已過期，或檔案、程序已變更。請重新檢查後再解除佔用。",
+  "fileLockUnsafeProcess": "此程序未通過安全檢查，禁止自動結束。",
+  "fileLockDetailsUnavailable": "部分程序資訊因權限或系統限制而無法取得。",
+  "fileLockInspectFailed": "無法檢查檔案佔用，詳細原因請查看診斷日誌。",
+  "fileLockUnlockFailed": "無法結束程式，請重新檢查並查看診斷日誌。",
+  "fileLockLsofRequired": "此系統需要安裝 lsof 才能檢查檔案佔用。",
+  "fileLockSnapshotWarning": "結果僅為目前快照。權限可能隱藏佔用者；空清單不代表檔案一定已解除佔用。",
+  "fileLockForceTerminateWarning": "Windows 會強制結束允許處理的程式，不會自動儲存工作。",
+  "fileLockIncompleteInspection": "檢查結果不完整，已禁止自動解除佔用。",
+  "fileLockSingleFile": "請只拖入一個一般檔案。",
+  "fileLockSigtermWarning": "將要求程式正常結束；程式可能拒絕結束或繼續佔用檔案。",
+  "fileLockStillOccupied": "檔案仍被佔用，請查看剩餘程式與處理結果。"
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"支援重新啟動","lockYes":"是","lockNo":"否"});
+
 export default messages;

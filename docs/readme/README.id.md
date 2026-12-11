@@ -6,6 +6,8 @@ FileNavigation adalah aplikasi desktop Rust + Tauri untuk menemukan file dan fol
 
 ## Fitur
 
+- Log lokal bergilir INFO/WARN/ERROR dengan kode sumber, jejak tumpukan dan penampil di pengaturan ([DIAGNOSTICS.md](../DIAGNOSTICS.md))
+- Pemeriksaan penggunaan berkas dengan rincian program dan pembebasan setelah konfirmasi serta verifikasi identitas
 - Pencarian file dan folder lokal
 - Seret folder lokal ke jendela untuk langsung mencari dengan aturan pencarian saat ini
 - Verifikasi integritas SHA-256/SHA-512 lokal untuk satu file, seluruh folder, dan hasil terfilter dengan sidik jari keseluruhan

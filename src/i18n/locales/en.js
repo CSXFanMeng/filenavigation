@@ -169,4 +169,82 @@ const messages = {
     duplicatesDeletePartial: "Cleanup partly completed", duplicatesDeletePartialDetail: (deleted, failed) => `${deleted} files moved to trash; ${failed} could not be moved.`
 };
 
+
+Object.assign(messages, {
+  "diagnosticsTitle": "Diagnostic logs",
+  "logLevel": "Log level",
+  "logAll": "All levels",
+  "logInfo": "Information",
+  "logWarn": "Warnings",
+  "logError": "Errors",
+  "refreshLogs": "Refresh logs",
+  "openLogDirectory": "Open log folder",
+  "logEmpty": "No matching logs",
+  "logStorageError": "Unable to save logs:",
+  "logDropped": "Disk log entries dropped",
+  "diagnosticsUnavailable": "Diagnostic logs unavailable"
+});
+
+Object.assign(messages, {
+  "toolLocks": "File locks",
+  "lockFilePlaceholder": "Choose or drop one file",
+  "inspectLocks": "Check occupancy",
+  "locksReady": "Ready to inspect",
+  "locksInspecting": "Inspecting file occupancy",
+  "locksFound": "Occupying programs",
+  "locksNone": "No visible occupying programs",
+  "locksFailed": "File lock operation failed",
+  "unlockFile": "Unlock file",
+  "unlockConfirmTitle": "End occupying programs?",
+  "unlockWarning": "Ending these programs can lose unsaved work and affect other files. Save your work before continuing.",
+  "confirmUnlock": "End programs and unlock",
+  "locksUnlocking": "Requesting program shutdown",
+  "lockUnknown": "Unavailable",
+  "lockExecutable": "Executable",
+  "lockCommandLine": "Command line",
+  "lockUser": "User / UID",
+  "lockParentPid": "Parent PID",
+  "lockStartedAt": "Started at",
+  "lockService": "Service",
+  "lockSession": "Session ID",
+  "lockApplicationType": "Application type",
+  "lockIdentity": "Creation identity",
+  "lockEndRequested": "Process termination requested"
+});
+
+Object.assign(messages, {
+  "fileLockReinspect": "The inspection expired or the file/process changed. Inspect again before unlocking.",
+  "fileLockUnsafeProcess": "Safety checks failed for this process. Automatic shutdown is disabled.",
+  "fileLockDetailsUnavailable": "Some process details are unavailable because of permissions or system limits.",
+  "fileLockInspectFailed": "Unable to inspect file occupancy. See diagnostic logs for details.",
+  "fileLockUnlockFailed": "Unable to end the program. Inspect again and check the diagnostic logs.",
+  "fileLockLsofRequired": "Install lsof to inspect file occupancy on this system.",
+  "fileLockSnapshotWarning": "This is a snapshot. Permissions can hide holders; an empty list does not prove the file is unlocked.",
+  "fileLockForceTerminateWarning": "On Windows, eligible programs are forcefully terminated without saving.",
+  "fileLockIncompleteInspection": "Inspection is incomplete. Automatic unlocking is disabled.",
+  "fileLockSingleFile": "Drop exactly one regular file.",
+  "fileLockSigtermWarning": "A normal shutdown is requested. Programs may refuse or keep the file open.",
+  "fileLockStillOccupied": "The file is still in use. Review the remaining programs and results."
+});
+Object.assign(messages, {
+  fileLockInvalidPath: messages.invalidFile,
+  fileLockNotFile: messages.invalidFile,
+  fileLockTokenInvalid: messages.fileLockReinspect,
+  fileLockTokenExpired: messages.fileLockReinspect,
+  fileLockPathChanged: messages.fileLockReinspect,
+  fileLockProcessChanged: messages.fileLockReinspect,
+  fileLockStateUnavailable: messages.fileLockInspectFailed,
+  fileLockVisibilityWarning: messages.fileLockSnapshotWarning,
+  fileLockDataLossWarning: messages.unlockWarning,
+  fileLockCommandLineUnavailable: messages.fileLockDetailsUnavailable,
+  fileLockLsofWarning: messages.fileLockIncompleteInspection,
+  fileLockTooManyProcesses: messages.fileLockIncompleteInspection,
+  fileLockPidfdUnavailable: messages.fileLockUnsafeProcess,
+  fileLockAtomicSignalUnavailable: messages.fileLockUnsafeProcess,
+  fileLockUnavailable: messages.fileLockUnsafeProcess,
+  lockFile: messages.file
+});
+
+Object.assign(messages, {"lockRestartable":"Restartable","lockYes":"Yes","lockNo":"No"});
+
 export default messages;
